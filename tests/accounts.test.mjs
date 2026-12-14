@@ -40,7 +40,7 @@ test('decodeJwtEmail extracts lowercase email from JWT payload', () => {
 
 test('deriveAccountLabel derives prefix from email', () => {
   assert.equal(deriveAccountLabel('Researcher@gmail.com'), 'researcher');
-  assert.equal(deriveAccountLabel(''), 'Colab 账号');
+  assert.equal(deriveAccountLabel(''), 'Colab Account');
 });
 
 test('writeJsonSafe handles rapid sequential writes cleanly without leftover tmp files', () => {
@@ -75,7 +75,7 @@ test('legacy token.json migrates automatically into accounts.json and hydrates e
     const migrated = storeApi.loadAccountsStore();
     assert.equal(migrated.accounts.length, 1);
     assert.equal(migrated.active_account_id, 'default');
-    assert.equal(migrated.accounts[0].label, '默认账号');
+    assert.equal(migrated.accounts[0].label, 'Default Account');
     assert.equal(fs.existsSync(accountsPath), true);
 
     const hydrated = storeApi.hydrateLegacyAccountEmail('default', 'owner@gmail.com');

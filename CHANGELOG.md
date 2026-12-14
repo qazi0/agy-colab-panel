@@ -2,6 +2,14 @@
 
 All notable changes to `agy-colab-panel` are documented in this file.
 
+## [1.4.0-en] - 2026-12-14
+
+### English Localization
+- Full English translation of the sidecar UI (`index.html`), native Overview embed (`native-overview.mjs`), OAuth callback pages (`main.mjs`), MCP tool descriptions (`mcp-server.mjs`), proxy/updater messages, plugin manifests, and `colab-sniper` skill.
+- Switched HTML language attribute and timestamp formatting from `zh-CN` to `en` / `en-US`.
+- Preserved legacy account label compatibility and Chinese Overview DOM fallback selectors.
+- Updated repository metadata and in-panel updater URLs to point to this English fork.
+
 ## [1.4.0] - 2026-12-09
 
 ### Added

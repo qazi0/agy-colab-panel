@@ -373,7 +373,7 @@ export async function setOverviewShortcutsEnabled(enable, { onlyPaths = null } =
     patchedCount: 0,
     changedCount: 0,
     changedPaths: [],
-    error: 'macOS 请使用命令启动：open -a "Antigravity" --args --remote-debugging-port=0',
+    error: 'On macOS, launch with: open -a "Antigravity" --args --remote-debugging-port=0',
     manualCommand: 'open -a "Antigravity" --args --remote-debugging-port=0',
   };
 }

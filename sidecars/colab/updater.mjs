@@ -95,16 +95,16 @@ function readPluginManifest(pluginRoot) {
     const json = JSON.parse(raw);
     return {
       name: String(json.name || 'agy-colab-panel'),
-      displayName: String(json.displayName || 'Colab 算力面板'),
+      displayName: String(json.displayName || 'Colab Compute Panel'),
       version: String(json.version || '1.0.0').trim(),
-      repository: String(json.repository || 'https://github.com/cyscjl/agy-colab-panel').trim(),
+      repository: String(json.repository || 'https://github.com/qazi0/agy-colab-panel').trim(),
     };
   } catch {
     return {
       name: 'agy-colab-panel',
-      displayName: 'Colab 算力面板',
+      displayName: 'Colab Compute Panel',
       version: '1.0.0',
-      repository: 'https://github.com/cyscjl/agy-colab-panel',
+      repository: 'https://github.com/qazi0/agy-colab-panel',
     };
   }
 }
@@ -112,12 +112,12 @@ function readPluginManifest(pluginRoot) {
 async function readBufferWithLimit(res, maxBytes) {
   const cl = Number(res.headers?.get?.('content-length') || 0);
   if (Number.isFinite(cl) && cl > maxBytes) {
-    throw new Error('更新包体积超出限制');
+    throw new Error('Update package exceeds size limit');
   }
   const reader = res.body?.getReader?.();
   if (!reader) {
     const ab = await res.arrayBuffer();
-    if (ab.byteLength > maxBytes) throw new Error('更新包体积超出限制');
+    if (ab.byteLength > maxBytes) throw new Error('Update package exceeds size limit');
     return Buffer.from(ab);
   }
   const chunks = [];
@@ -130,7 +130,7 @@ async function readBufferWithLimit(res, maxBytes) {
       total += buf.byteLength;
       if (total > maxBytes) {
         try { await reader.cancel(); } catch {}
-        throw new Error('更新包体积超出限制');
+        throw new Error('Update package exceeds size limit');
       }
       chunks.push(buf);
     }
@@ -344,12 +344,12 @@ export function createPluginUpdater({ pluginRoot, dataDir, fetcher = fetch }) {
               status: 'rate-limited',
               currentVersion,
               releasesUrl,
-              error: 'GitHub API 请求过于频繁，请稍后再试或直接打开 GitHub Releases 查看。',
+              error: 'GitHub API rate limit reached. Try again later or open GitHub Releases directly.',
             };
           }
         } else if (!res.ok) {
           try { await res.body?.cancel?.(); } catch {}
-          throw new Error(`检查更新失败 (HTTP ${res.status})`);
+          throw new Error(`Update check failed (HTTP ${res.status})`);
         } else {
           const rel = await res.json();
           const tag = String(rel.tag_name || '').trim();
@@ -409,7 +409,7 @@ export function createPluginUpdater({ pluginRoot, dataDir, fetcher = fetch }) {
           status: 'error',
           currentVersion,
           releasesUrl,
-          error: err?.message || '检查更新失败，请检查网络连接。',
+          error: err?.message || 'Update check failed. Check your network connection.',
         };
       }
     })().finally(() => {
@@ -425,18 +425,18 @@ export function createPluginUpdater({ pluginRoot, dataDir, fetcher = fetch }) {
     installInFlight = (async () => {
       const checkRes = await checkForUpdates({ manual: false });
       if (!checkRes.ok) {
-        return { ok: false, error: checkRes.error || '无法获取最新版本信息' };
+        return { ok: false, error: checkRes.error || 'Unable to fetch latest release info' };
       }
       if (checkRes.status !== 'available') {
         return { ok: true, alreadyCurrent: true, version: checkRes.currentVersion };
       }
       if (!checkRes.downloadUrl) {
-        return { ok: false, error: '未找到可用的更新压缩包下载地址，请前往 GitHub Releases 手动下载。' };
+        return { ok: false, error: 'No release archive download URL found. Download manually from GitHub Releases.' };
       }
 
       const { repoSlug } = getInfo();
       if (!isTrustedUrl(checkRes.downloadUrl, repoSlug)) {
-        return { ok: false, error: '更新包下载地址未通过安全校验' };
+        return { ok: false, error: 'Update download URL failed security validation' };
       }
 
       // 若当前目录是 Git 仓库，先检查是否存在未提交修改，防止误覆盖开发工作区
@@ -450,7 +450,7 @@ export function createPluginUpdater({ pluginRoot, dataDir, fetcher = fetch }) {
           if (stdout.trim()) {
             return {
               ok: false,
-              error: '当前插件目录包含未提交的 Git 修改，已跳过自动覆盖；请先提交代码或使用 git pull 更新。',
+              error: 'Plugin directory has uncommitted Git changes; skipped auto-overwrite. Commit or run git pull.',
             };
           }
         } catch {}
@@ -465,18 +465,18 @@ export function createPluginUpdater({ pluginRoot, dataDir, fetcher = fetch }) {
         });
         if (!dlRes.ok) {
           try { await dlRes.body?.cancel?.(); } catch {}
-          throw new Error(`下载更新包失败 (HTTP ${dlRes.status})`);
+          throw new Error(`Failed to download update package (HTTP ${dlRes.status})`);
         }
         if (dlRes.url && !isTrustedUrl(dlRes.url)) {
           try { await dlRes.body?.cancel?.(); } catch {}
-          throw new Error('更新包重定向域名不受信任');
+          throw new Error('Update package redirect host is not trusted');
         }
 
         const buf = await readBufferWithLimit(dlRes, MAX_ZIP_BYTES);
         if (checkRes.sha256) {
           const actualSha = crypto.createHash('sha256').update(buf).digest('hex').toLowerCase();
           if (actualSha !== checkRes.sha256.toLowerCase()) {
-            throw new Error('更新包 SHA-256 完整性校验未通过');
+            throw new Error('Update package SHA-256 checksum mismatch');
           }
         }
 
@@ -490,12 +490,12 @@ export function createPluginUpdater({ pluginRoot, dataDir, fetcher = fetch }) {
 
         const extractedRoot = findPluginRootInExtracted(extractDir);
         if (!extractedRoot) {
-          throw new Error('解压后的更新包结构无效（未找到 plugin.json）');
+          throw new Error('Invalid update package structure (plugin.json missing)');
         }
 
         const nextManifest = readPluginManifest(extractedRoot);
         if (nextManifest.name !== 'agy-colab-panel') {
-          throw new Error(`插件标识不匹配 (${nextManifest.name})`);
+          throw new Error(`Plugin name mismatch (${nextManifest.name})`);
         }
 
         const entries = fs.readdirSync(extractedRoot, { withFileTypes: true });
@@ -529,7 +529,7 @@ export function createPluginUpdater({ pluginRoot, dataDir, fetcher = fetch }) {
       } catch (err) {
         return {
           ok: false,
-          error: err?.message || '自动安装更新失败，请前往 GitHub Releases 手动下载覆盖。',
+          error: err?.message || 'Automatic update failed. Download and install manually from GitHub Releases.',
         };
       } finally {
         if (tmpDir) {

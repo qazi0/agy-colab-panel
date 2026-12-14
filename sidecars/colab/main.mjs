@@ -301,11 +301,11 @@ async function startOAuthFlow(options = {}) {
     try {
       parsedRaw = JSON.parse(rawSecretJson);
     } catch {
-      throw new Error('client_secret.json 不是有效的 JSON，请粘贴完整文件内容。');
+      throw new Error('client_secret.json is not valid JSON. Paste the full file contents.');
     }
     const parsedCred = parseClientSecretJson(parsedRaw);
     if (!parsedCred || !parsedCred.client_id) {
-      throw new Error('client_secret.json 中未找到有效 client_id（请确认下载的是桌面应用 OAuth 凭证）。');
+      throw new Error('No valid client_id found in client_secret.json (make sure you downloaded a Desktop app OAuth credential).');
     }
     oauthClientId = parsedCred.client_id;
     oauthClientSecret = parsedCred.client_secret || '';
@@ -318,7 +318,7 @@ async function startOAuthFlow(options = {}) {
     oauthClientSecret = typeof options.client_secret === 'string' ? options.client_secret.trim() : '';
     saveCustomOAuth = true;
   } else if (oauthMode === 'custom') {
-    throw new Error('请先导入或粘贴该账号独立的 client_secret.json，或切换为「复用默认 OAuth 凭证」。');
+    throw new Error('Import or paste this account\'s client_secret.json first, or switch to "Use Default OAuth".');
   } else if (oauthMode !== 'shared' && existingAcc?.client_id) {
     oauthClientId = existingAcc.client_id;
     oauthClientSecret = existingAcc.client_secret || '';
@@ -335,7 +335,7 @@ async function startOAuthFlow(options = {}) {
   }
 
   if (!oauthClientId) {
-    throw new Error('请先导入 client_secret.json（或填写 Client ID / Client Secret）。');
+    throw new Error('Import client_secret.json first (or enter Client ID / Client Secret).');
   }
 
   const loginHint = typeof options.login_hint === 'string'
@@ -389,12 +389,12 @@ async function startOAuthFlow(options = {}) {
 
         if (errParam) {
           authState.status = 'error';
-          authState.error = `Google 拒绝授权: ${errParam}`;
+          authState.error = `Google denied authorization: ${errParam}`;
           sendHtml(
             res,
             400,
             '<body style="background:#000;color:#f87171;font-family:sans-serif;padding:32px;text-align:center">' +
-              '<h2>授权已取消</h2><p style="color:#8b8b94">可关闭此页面并返回 Antigravity。</p></body>'
+              '<h2>Authorization Cancelled</h2><p style="color:#8b8b94">You can close this tab and return to Antigravity.</p></body>'
           );
           stopPendingOAuthServer(server);
           notifyStateChanged();
@@ -403,12 +403,12 @@ async function startOAuthFlow(options = {}) {
 
         if (!code || retState !== state) {
           authState.status = 'error';
-          authState.error = 'OAuth 回调校验失败（state 不匹配）';
+          authState.error = 'OAuth callback verification failed (state mismatch)';
           sendHtml(
             res,
             400,
             '<body style="background:#000;color:#f87171;font-family:sans-serif;padding:32px;text-align:center">' +
-              '<h2>回调校验失败</h2><p style="color:#8b8b94">请关闭页面后重新发起登录。</p></body>'
+              '<h2>Callback Verification Failed</h2><p style="color:#8b8b94">Close this tab and try signing in again.</p></body>'
           );
           stopPendingOAuthServer(server);
           notifyStateChanged();
@@ -426,7 +426,7 @@ async function startOAuthFlow(options = {}) {
         callbackResultPromise = (async () => {
           try {
             if (!redirectUri) {
-              throw new Error('本地 OAuth 回调地址不可用，请关闭页面后重新发起登录。');
+              throw new Error('Local OAuth callback URL unavailable. Close this tab and retry sign-in.');
             }
 
             const form = new URLSearchParams({
@@ -448,14 +448,14 @@ async function startOAuthFlow(options = {}) {
             const tokenJson = await tokenRes.json();
 
             if (!tokenRes.ok || !tokenJson.access_token) {
-              throw new Error(tokenJson.error_description || tokenJson.error || '换取访问令牌失败');
+              throw new Error(tokenJson.error_description || tokenJson.error || 'Failed to exchange authorization code for token');
             }
 
             const grantedScope = String(tokenJson.scope || '').trim();
             const grantedList = grantedScope ? grantedScope.split(/\s+/) : [];
             if (grantedList.length > 0 && !grantedList.includes('https://www.googleapis.com/auth/colaboratory')) {
               throw new Error(
-                '未授予 Colab API 权限范围（auth/colaboratory）。请先在 Google Cloud「数据访问 (Scopes)」中添加 https://www.googleapis.com/auth/colaboratory，重新登录并在网页授权页勾选 Colaboratory 权限复选框。'
+                'Missing Colab API scope (auth/colaboratory). Add https://www.googleapis.com/auth/colaboratory under Google Cloud Data Access (Scopes), sign in again, and check the Colaboratory permission box.'
               );
             }
 
@@ -508,9 +508,9 @@ async function startOAuthFlow(options = {}) {
               status: 200,
               html:
                 '<body style="background:#000;color:#f4f4f6;font-family:sans-serif;padding:40px;text-align:center">' +
-                '<h2 style="color:#34d399;margin-bottom:8px">Google Colab 授权成功</h2>' +
+                '<h2 style="color:#34d399;margin-bottom:8px">Google Colab Authorized</h2>' +
                 `<p style="color:#d4d4d8;margin-bottom:6px">${escapeHtml(email || savedAcc.label)}</p>` +
-                '<p style="color:#8b8b94">现在可以关闭此标签页，返回 Antigravity 插件面板。</p></body>',
+                '<p style="color:#8b8b94">You can close this tab and return to the Antigravity panel.</p></body>',
             };
           } catch (e) {
             authState.status = 'error';
@@ -519,7 +519,7 @@ async function startOAuthFlow(options = {}) {
             notifyStateChanged();
             return {
               status: 500,
-              html: `<body style="background:#000;color:#f87171;font-family:sans-serif;padding:32px">授权失败: ${escapeHtml(authState.error)}</body>`,
+              html: `<body style="background:#000;color:#f87171;font-family:sans-serif;padding:32px">Authorization failed: ${escapeHtml(authState.error)}</body>`,
             };
           }
         })();
@@ -534,7 +534,7 @@ async function startOAuthFlow(options = {}) {
         sendHtml(
           res,
           500,
-          `<body style="background:#000;color:#f87171;font-family:sans-serif;padding:32px">授权失败: ${escapeHtml(authState.error)}</body>`
+          `<body style="background:#000;color:#f87171;font-family:sans-serif;padding:32px">Authorization failed: ${escapeHtml(authState.error)}</body>`
         );
         stopPendingOAuthServer(server);
         notifyStateChanged();
@@ -550,7 +550,7 @@ async function startOAuthFlow(options = {}) {
     server.listen(0, '127.0.0.1', () => {
       const addr = server.address();
       if (!addr || typeof addr !== 'object' || !addr.port) {
-        const msg = '本地 OAuth 回调端口监听失败，请重试。';
+        const msg = 'Failed to bind local OAuth callback port. Please retry.';
         authState.status = 'error';
         authState.error = msg;
         stopPendingOAuthServer(server);
@@ -705,13 +705,13 @@ async function getValidAccessToken(accountHintOrOpts = null, maybeOpts = {}) {
 async function colabRequest(method, apiPath, body = null, { allowRefreshRetry = true, accountId = null } = {}) {
   const acc = resolveAccount(accountId);
   if (!acc) {
-    const err = new Error('尚未登录或凭证已过期，请先完成 Google OAuth 登录。');
+    const err = new Error('Not signed in or credentials expired. Sign in with Google OAuth first.');
     err.status = 401;
     throw err;
   }
   const accessToken = await getValidAccessToken(acc.id);
   if (!accessToken) {
-    const err = new Error(`账号 ${acc.label || acc.email} 尚未登录或凭证已过期，请重新授权。`);
+    const err = new Error(`Account ${acc.label || acc.email} is not signed in or credentials expired. Please re-authorize.`);
     err.status = 401;
     throw err;
   }
@@ -771,7 +771,7 @@ function normalizeSpec(item) {
 
 function formatShapeShort(shape) {
   const raw = String(shape || 'STANDARD').replace(/^SHAPE_/, '');
-  return raw === 'HIGHMEM' ? '高内存' : raw === 'STANDARD' ? '标准' : raw;
+  return raw === 'HIGHMEM' ? 'High-RAM' : raw === 'STANDARD' ? 'Standard' : raw;
 }
 
 let syncVersion = 1;
@@ -798,7 +798,7 @@ async function fetchCcuInfo({ allowRefreshRetry = true, accountId = null } = {})
   const hasBalanceScope = String(acc?.scope || '').includes('userinfo.email');
   const accessToken = acc ? await getValidAccessToken(acc.id) : null;
   if (!acc || !accessToken) {
-    return { ok: false, needs_reauth: true, has_scope: hasBalanceScope, error: '未登录' };
+    return { ok: false, needs_reauth: true, has_scope: hasBalanceScope, error: 'Not signed in' };
   }
 
   try {
@@ -827,7 +827,7 @@ async function fetchCcuInfo({ allowRefreshRetry = true, accountId = null } = {})
         needs_reauth: needsReauth,
         has_scope: hasBalanceScope,
         status: res.status,
-        error: hasBalanceScope ? `HTTP ${res.status}` : '当前授权缺少 userinfo.email 权限',
+        error: hasBalanceScope ? `HTTP ${res.status}` : 'Missing userinfo.email OAuth scope',
       };
     }
 
@@ -1087,7 +1087,7 @@ const queueState = {
   target: null,
   interval: 30,
   attempts: 0,
-  status_text: '空闲',
+  status_text: 'Idle',
   last_error: '',
   acquired_runtime: null,
   logs: [],
@@ -1222,7 +1222,7 @@ async function waitOperation(opName, runId, accountId, timeoutMs = 180_000) {
     if (op.done) return op;
     await sleep(2500);
   }
-  throw new Error('等待机房分配超时');
+  throw new Error('Timed out waiting for runtime allocation');
 }
 
 function buildOptimisticRuntime(acquired, fallbackSpec) {
@@ -1304,15 +1304,15 @@ async function refreshAfterAcquire(optimisticRt, accountId = null) {
 async function runSniperLoop(spec, baseInterval, runId, accountId) {
   let currentInterval = baseInterval;
   const acc = resolveAccount(accountId);
-  const accLabel = acc ? acc.label : '当前账号';
+  const accLabel = acc ? acc.label : 'Active Account';
   const accelLabel = spec.accelerator === 'NONE' ? 'CPU' : spec.accelerator;
   const shapeLabel = formatShapeShort(spec.shape);
-  pushLog(`[${accLabel}] 开始排队：${accelLabel} · ${shapeLabel}，间隔 ${baseInterval}s`);
+  pushLog(`[${accLabel}] Queue started: ${accelLabel} · ${shapeLabel}, interval ${baseInterval}s`);
 
   while (queueState.running && queueState.runId === runId) {
     queueState.attempts += 1;
     const attempt = queueState.attempts;
-    queueState.status_text = `[${accLabel}] 第 ${attempt} 次尝试分配...`;
+    queueState.status_text = `[${accLabel}] Attempt #${attempt}...`;
     notifyStateChanged();
 
     try {
@@ -1330,25 +1330,25 @@ async function runSniperLoop(spec, baseInterval, runId, accountId) {
       );
 
       if (op.name && !op.done) {
-        queueState.status_text = `[${accLabel}] 第 ${attempt} 次：正在等待机房分配...`;
+        queueState.status_text = `[${accLabel}] Attempt #${attempt}: waiting for allocation...`;
         notifyStateChanged();
         op = await waitOperation(op.name, runId, accountId);
         if (op.cancelled) return;
       }
 
       if (op.error) {
-        const msg = op.error.message || '当前机房暂无空闲算力';
+        const msg = op.error.message || 'No capacity currently available';
         queueState.last_error = msg;
-        pushLog(`[${accLabel}] 第 ${attempt} 次未抢到：${msg}`, 'warn');
+        pushLog(`[${accLabel}] Attempt #${attempt} missed: ${msg}`, 'warn');
         currentInterval = baseInterval;
       } else {
         const acquired = op.response || op;
         const optimisticRt = buildOptimisticRuntime(acquired, spec);
         queueState.acquired_runtime = acquired;
         queueState.running = false;
-        queueState.status_text = `[${accLabel}] 已成功抢到算力`;
+        queueState.status_text = `[${accLabel}] Runtime allocated!`;
         upsertOptimisticRuntime(optimisticRt, accountId);
-        pushLog(`[${accLabel}] 第 ${attempt} 次成功分配：${accelLabel} (${shapeLabel})`, 'success');
+        pushLog(`[${accLabel}] Attempt #${attempt} allocated: ${accelLabel} (${shapeLabel})`, 'success');
         refreshAfterAcquire(optimisticRt, accountId).catch(() => {});
         return;
       }
@@ -1357,22 +1357,22 @@ async function runSniperLoop(spec, baseInterval, runId, accountId) {
       queueState.last_error = msg;
       if (err.status === 401) {
         queueState.running = false;
-        queueState.status_text = `[${accLabel}] 登录失效，已停止`;
-        pushLog(`[${accLabel}] OAuth 凭证已失效，队列自动停止。`, 'error');
+        queueState.status_text = `[${accLabel}] Auth expired, stopped`;
+        pushLog(`[${accLabel}] OAuth credentials expired; queue stopped automatically.`, 'error');
         return;
       }
       if (err.status === 429) {
         currentInterval = Math.min(currentInterval * 2, 180);
-        pushLog(`[${accLabel}] 触发限流 (429)，退避至 ${currentInterval}s 后重试`, 'warn');
+        pushLog(`[${accLabel}] Rate limited (429), backing off to ${currentInterval}s`, 'warn');
       } else {
-        pushLog(`[${accLabel}] 第 ${attempt} 次失败：${msg}`, 'warn');
+        pushLog(`[${accLabel}] Attempt #${attempt} failed: ${msg}`, 'warn');
         currentInterval = baseInterval;
       }
     }
 
     for (let s = currentInterval; s > 0; s--) {
       if (!queueState.running || queueState.runId !== runId) return;
-      queueState.status_text = `[${accLabel}] 等待下一次重试 (${s}s)`;
+      queueState.status_text = `[${accLabel}] Next retry in ${s}s`;
       notifyStateChanged();
       await sleep(1000);
     }
@@ -1543,10 +1543,10 @@ async function fetchAccountSummaryOnly(acc) {
   if (!token) {
     rt.lastSummary = {
       subscription: {},
-      ccu_info: { ok: false, needs_reauth: true, error: '未登录' },
+      ccu_info: { ok: false, needs_reauth: true, error: 'Not signed in' },
       runtimes: [],
       needs_reauth: true,
-      error: '尚未登录或凭证已过期',
+      error: 'Not signed in or credentials expired',
       fetched_at: new Date().toISOString(),
     };
     return;
@@ -1559,12 +1559,12 @@ async function fetchAccountSummaryOnly(acc) {
   ]);
 
   const errors = [];
-  const subscription = subRes.status === 'fulfilled' ? subRes.value : (errors.push(subRes.reason?.message || '订阅查询失败'), {});
-  const rawRuntimes = rtRes.status === 'fulfilled' ? rtRes.value.runtimes || [] : (errors.push(rtRes.reason?.message || '实例查询失败'), []);
+  const subscription = subRes.status === 'fulfilled' ? subRes.value : (errors.push(subRes.reason?.message || 'Subscription query failed'), {});
+  const rawRuntimes = rtRes.status === 'fulfilled' ? rtRes.value.runtimes || [] : (errors.push(rtRes.reason?.message || 'Runtime query failed'), []);
   const runtimes = rawRuntimes.length > 0
     ? await enrichRuntimesWithStatus(rawRuntimes, { accountId: acc.id })
     : [];
-  const ccuInfo = ccuRes.status === 'fulfilled' ? ccuRes.value : { ok: false, error: ccuRes.reason?.message || '查询余额失败' };
+  const ccuInfo = ccuRes.status === 'fulfilled' ? ccuRes.value : { ok: false, error: ccuRes.reason?.message || 'CU balance query failed' };
   const needsReauth = errors.some((e) => /insufficient authentication scopes|401/i.test(e));
 
   rt.lastSummary = {
@@ -1639,10 +1639,10 @@ async function getOverviewPayload({ manual = false, accountId = null } = {}) {
       accounts: [],
       all_runtimes: [],
       subscription: {},
-      ccu_info: { ok: false, needs_reauth: true, has_scope: false, error: '未登录' },
+      ccu_info: { ok: false, needs_reauth: true, has_scope: false, error: 'Not signed in' },
       runtimes: [],
       specs: [],
-      errors: ['尚未登录或凭证已过期，请先完成 Google OAuth 登录。'],
+      errors: ['Not signed in or credentials expired. Sign in with Google OAuth first.'],
       needs_reauth: false,
       perm_pending: false,
       fetched_at: new Date().toISOString(),
@@ -1701,20 +1701,20 @@ async function getOverviewPayload({ manual = false, accountId = null } = {}) {
     const subscription =
       subRes.status === 'fulfilled'
         ? subRes.value
-        : (rawReasons.push(subRes.reason), errors.push(`订阅: ${subRes.reason.message}`), {});
+        : (rawReasons.push(subRes.reason), errors.push(`Subscription: ${subRes.reason.message}`), {});
     const rawRuntimes =
       rtRes.status === 'fulfilled'
         ? rtRes.value.runtimes || []
-        : (rawReasons.push(rtRes.reason), errors.push(`实例: ${rtRes.reason.message}`), []);
+        : (rawReasons.push(rtRes.reason), errors.push(`Runtimes: ${rtRes.reason.message}`), []);
     const runtimes = await enrichRuntimesWithStatus(rawRuntimes, { accountId: acc.id });
     const specs =
       specRes.status === 'fulfilled'
         ? (specRes.value.runtimeSpecs || specRes.value.specs || []).map(normalizeSpec)
-        : (rawReasons.push(specRes.reason), errors.push(`规格: ${specRes.reason.message}`), []);
+        : (rawReasons.push(specRes.reason), errors.push(`Specs: ${specRes.reason.message}`), []);
     const ccuInfo =
       ccuRes.status === 'fulfilled'
         ? ccuRes.value
-        : { ok: false, error: ccuRes.reason?.message || '查询余额失败' };
+        : { ok: false, error: ccuRes.reason?.message || 'CU balance query failed' };
 
     const hasPermError =
       rawReasons.some((r) => r?.status === 401 || r?.status === 403) ||
@@ -1727,11 +1727,11 @@ async function getOverviewPayload({ manual = false, accountId = null } = {}) {
     let finalErrors = errors;
     if (needsScopeReauth) {
       finalErrors = [
-        '[PERMISSION_DENIED] 当前凭证缺少 Colab OAuth 权限范围 (auth/colaboratory)。若刚在 GCP「数据访问 (Scopes)」补加了范围，请直接点下方「重新授权」生效（并在网页勾选 Colaboratory 复选框）。',
+        '[PERMISSION_DENIED] Missing Colab OAuth scope (auth/colaboratory). If you just added it in GCP Data Access (Scopes), click Re-authorize below and check the Colaboratory box.',
       ];
     } else if (needsApiEnable) {
       finalErrors = [
-        '[PERMISSION_DENIED] 当前 GCP 项目尚未启用 Colab API (colaboratory.googleapis.com)，或刚开启正在生效（约需 10~30 秒，面板会自动刷新重试，无需重新登录）。',
+        '[PERMISSION_DENIED] Colab API (colaboratory.googleapis.com) is not enabled in this GCP project yet, or is still propagating (10-30s; panel retries automatically).',
       ];
     }
 
@@ -1826,14 +1826,14 @@ const apiHandlers = {
       } catch {
         return {
           ok: false,
-          error: 'JSON 格式无效，请粘贴从 Google Cloud 下载的桌面端 client_secret.json 全文。',
+          error: 'Invalid JSON. Paste the full Desktop client_secret.json downloaded from Google Cloud.',
         };
       }
       const parsed = parseClientSecretJson(rawObj);
       if (!parsed || !parsed.client_id) {
         return {
           ok: false,
-          error: '无法识别该 JSON，请粘贴从 Google Cloud 下载的桌面端 client_secret.json 全文。',
+          error: 'Unrecognized JSON format. Paste the full Desktop client_secret.json downloaded from Google Cloud.',
         };
       }
       const next = saveConfig({
@@ -1874,12 +1874,12 @@ const apiHandlers = {
     const explicitHint = String(rawHint || '').trim();
     const { removed, store } = removeAccount(explicitHint || null);
     if (explicitHint && !removed) {
-      return { ok: false, error: `未找到目标账号: ${explicitHint}` };
+      return { ok: false, error: `Account not found: ${explicitHint}` };
     }
     if (removed && queueState.running && queueState.account_id === removed.id) {
       queueState.running = false;
       queueState.runId += 1;
-      queueState.status_text = `[${removed.label}] 账号已退出`;
+      queueState.status_text = `[${removed.label}] Signed out`;
     }
     if (store.accounts.length === 0) {
       stopPendingOAuthServer();
@@ -1902,11 +1902,11 @@ const apiHandlers = {
   async 'accounts.switch'(data = {}) {
     const hint = String(data?.account_id || data?.account || '').trim();
     if (!hint) {
-      return { ok: false, error: '请指定目标账号' };
+      return { ok: false, error: 'Please specify a target account' };
     }
     const switched = setActiveAccount(hint);
     if (!switched) {
-      return { ok: false, error: `未找到目标账号: ${hint}` };
+      return { ok: false, error: `Account not found: ${hint}` };
     }
     notifyStateChanged();
     if (data?.refresh !== false) {
@@ -1926,10 +1926,10 @@ const apiHandlers = {
   async 'accounts.label'(data = {}) {
     const hint = data?.account_id || data?.account || '';
     const newLabel = String(data?.label || '').trim();
-    if (!newLabel) return { ok: false, error: '账号别名不能为空' };
+    if (!newLabel) return { ok: false, error: 'Account alias cannot be empty' };
     const store = loadAccountsStore();
     const target = resolveAccount(hint, store);
-    if (!target) return { ok: false, error: `未找到目标账号: ${hint}` };
+    if (!target) return { ok: false, error: `Account not found: ${hint}` };
     upsertAccount({ ...target, label: newLabel }, { setActive: false });
     notifyStateChanged();
     const fresh = loadAccountsStore();
@@ -1956,7 +1956,7 @@ const apiHandlers = {
         ? [resolveAccount(hint, store)].filter(Boolean)
         : store.accounts;
       if (hint && targetList.length === 0) {
-        return { ok: false, error: `未找到目标账号: ${hint}` };
+        return { ok: false, error: `Account not found: ${hint}` };
       }
       if (data.trigger === false && !hint) {
         const activeAcc = getActiveAccount(store);
@@ -2018,10 +2018,10 @@ const apiHandlers = {
   async 'runtime.delete'(data = {}) {
     try {
       const raw = String(data.name || '').trim();
-      if (!raw) return { ok: false, error: '缺少实例名称' };
+      if (!raw) return { ok: false, error: 'Missing runtime name' };
       const hint = data?.account || data?.account_id || null;
       const acc = resolveAccount(hint);
-      if (!acc) return { ok: false, error: hint ? `未找到目标账号: ${hint}` : '尚未登录 Google 账号' };
+      if (!acc) return { ok: false, error: hint ? `Account not found: ${hint}` : 'Not signed in to Google' };
       const name = raw.startsWith('runtimes/') ? raw : `runtimes/${raw}`;
       await colabRequest('DELETE', `/v1beta/${name}`, null, { accountId: acc.id });
       logSidecar('info', 'runtime', `deleted runtime ${name} on account ${acc.label}`);
@@ -2047,9 +2047,9 @@ const apiHandlers = {
   async 'queue.start'(data = {}) {
     const hint = data?.account || data?.account_id || null;
     const acc = resolveAccount(hint);
-    if (!acc) return { ok: false, error: hint ? `未找到目标账号: ${hint}` : '请先登录 Google 账号' };
+    if (!acc) return { ok: false, error: hint ? `Account not found: ${hint}` : 'Please sign in to Google first' };
     const token = await getValidAccessToken(acc.id);
-    if (!token) return { ok: false, error: `账号 ${acc.label || acc.email} 尚未登录或凭证已过期` };
+    if (!token) return { ok: false, error: `Account ${acc.label || acc.email} is not signed in or expired` };
     const interval = Math.max(15, Math.min(300, Number(data.interval || 30)));
     const accelerator = normalizeAcceleratorInput(data.accelerator);
     const spec = {
@@ -2072,10 +2072,10 @@ const apiHandlers = {
     queueState.attempts = 0;
     queueState.last_error = '';
     queueState.acquired_runtime = null;
-    queueState.status_text = `[${queueState.account_label}] 准备排队...`;
+    queueState.status_text = `[${queueState.account_label}] Starting queue...`;
     notifyStateChanged();
     runSniperLoop(spec, interval, runId, acc.id).catch((e) => {
-      pushLog(`[${queueState.account_label}] 队列异常退出：${e.message}`, 'error');
+      pushLog(`[${queueState.account_label}] Queue exited with error: ${e.message}`, 'error');
       queueState.running = false;
       notifyStateChanged();
     });
@@ -2085,8 +2085,8 @@ const apiHandlers = {
     if (queueState.running) {
       queueState.running = false;
       queueState.runId += 1;
-      queueState.status_text = '已手动停止';
-      pushLog('已手动停止排队。', 'info');
+      queueState.status_text = 'Stopped manually';
+      pushLog('Queue stopped manually.', 'info');
     }
     notifyStateChanged();
     return { ok: true, queue: queueState, sync_version: syncVersion };
@@ -2110,7 +2110,7 @@ const apiHandlers = {
         if (!isValidProxyUrl(rawUrl)) {
           return {
             ok: false,
-            error: '代理地址格式无效，请使用 http://、https:// 或 socks5:// 开头（如 http://127.0.0.1:7890）。',
+            error: 'Invalid proxy URL. Start with http://, https://, or socks5:// (e.g. http://127.0.0.1:7890).',
           };
         }
         nextUrl = rawUrl ? normalizeProxyUrl(rawUrl) || '' : '';
@@ -2121,7 +2121,7 @@ const apiHandlers = {
     if (data.proxy_bypass !== undefined) {
       const rawBypass = String(data.proxy_bypass || '').trim();
       if (rawBypass && !isValidProxyBypass(rawBypass)) {
-        return { ok: false, error: '直连白名单（NO_PROXY）包含非法字符或超长。' };
+        return { ok: false, error: 'NO_PROXY bypass list has invalid characters or is too long.' };
       }
       nextBypass = normalizeProxyBypass(rawBypass) || DEFAULT_PROXY_BYPASS;
     }
@@ -2131,12 +2131,12 @@ const apiHandlers = {
     if (external.detected && nextEnabled) {
       // 智能退让：检测到外部（Powertools 或其他插件）已开启免 TUN，不重复开启本插件独立代理
       nextEnabled = false;
-      const srcLabel = external.source === 'powertools' ? 'Agy Powertools' : '外部插件或环境变量';
-      backoffNotice = `检测到 ${srcLabel} 已开启免 TUN（${external.displayUrl}），本插件已自动智能退让并复用该代理，不会重复开启。`;
+      const srcLabel = external.source === 'powertools' ? 'Agy Powertools' : 'external plugin or env';
+      backoffNotice = `Detected no-TUN proxy from ${srcLabel} (${external.displayUrl}); automatically reusing it instead of enabling standalone proxy.`;
     } else if (nextEnabled && !nextUrl) {
       return {
         ok: false,
-        error: '启用独立代理前请先填写代理地址，或点击「自动检测」识别本机代理端口。',
+        error: 'Enter a proxy URL or click Auto Detect before enabling standalone proxy.',
       };
     }
 
@@ -2155,7 +2155,7 @@ const apiHandlers = {
     return {
       ok: true,
       backed_off: proxy.backed_off,
-      message: backoffNotice || (proxy.effective_mode === 'self' ? `已启用独立代理 (${proxy.effective_display_url})` : '代理设置已保存'),
+      message: backoffNotice || (proxy.effective_mode === 'self' ? `Standalone proxy enabled (${proxy.effective_display_url})` : 'Proxy settings saved'),
       proxy,
     };
   },
@@ -2184,7 +2184,7 @@ const apiHandlers = {
       }
     }
     if (!testUrl) {
-      return { ok: false, error: '当前未填写代理地址且未检测到活动代理，请先填写或点击「自动检测」。' };
+      return { ok: false, error: 'No proxy URL entered and no active proxy detected. Enter one or click Auto Detect.' };
     }
     const res = await probeProxyConnectivity(testUrl, {
       targetHost: 'colaboratory.googleapis.com',
@@ -2195,7 +2195,7 @@ const apiHandlers = {
   },
   async dispatch(method, payload) {
     const fn = this[method];
-    if (typeof fn !== 'function') throw new Error(`未知方法: ${method}`);
+    if (typeof fn !== 'function') throw new Error(`Unknown method: ${method}`);
     return await fn.call(this, payload);
   },
 };
@@ -2412,24 +2412,24 @@ app.api('/api/overview-embed/toggle', async (data = {}) => {
       } else if (status.portFound) {
         message =
           scRes.changedCount > 0
-            ? `已开启概览嵌入，并为 ${scRes.changedCount} 个快捷方式写入启动参数。`
-            : '已开启概览嵌入，右侧「概览」面板已自动挂载。';
+            ? `Overview embed enabled; updated launch flags on ${scRes.changedCount} shortcut(s).`
+            : 'Overview embed enabled and mounted in the Overview pane.';
       } else if (status.shortcutPatched) {
-        message = `已为 ${status.patchedCount}/${status.shortcutCount} 个 Antigravity 快捷方式添加调试参数，重启客户端后右侧「概览」即生效。`;
+        message = `Added debug flags to ${status.patchedCount}/${status.shortcutCount} Antigravity shortcut(s). Restart Antigravity to activate.`;
       } else if (status.manualCommand) {
-        message = `请使用命令启动客户端以启用概览嵌入：${status.manualCommand}`;
+        message = `Launch Antigravity with this command to enable Overview embed: ${status.manualCommand}`;
       } else {
-        message = '未找到 Antigravity 快捷方式，请手动在快捷方式目标末尾添加 --remote-debugging-port=0 后重启客户端。';
+        message = 'No Antigravity shortcut found. Add --remote-debugging-port=0 manually and restart.';
       }
     } else {
       if (scRes && scRes.ok === false && scRes.error) {
-        message = `已关闭概览嵌入（快捷方式清理失败：${scRes.error}）`;
+        message = `Overview embed disabled (shortcut cleanup failed: ${scRes.error})`;
       } else if (scRes.changedCount > 0) {
-        message = `已关闭概览嵌入，并还原了本插件修改过的 ${scRes.changedCount} 个快捷方式。`;
+        message = `Overview embed disabled; restored ${scRes.changedCount} shortcut(s).`;
       } else if (status.shortcutPatched) {
-        message = '已关闭概览嵌入（快捷方式调试参数为外部配置，已保持原样未改动）。';
+        message = 'Overview embed disabled (external shortcut debug flags left untouched).';
       } else {
-        message = '已关闭概览嵌入，本插件窗口可继续独立使用。';
+        message = 'Overview embed disabled; standalone panel remains active.';
       }
     }
 
@@ -2482,7 +2482,7 @@ app.api('/api/open-url', async (data = {}) => {
   try {
     const u = new URL(raw);
     if (u.protocol !== 'https:') {
-      return { ok: false, error: '仅允许打开 HTTPS 链接' };
+      return { ok: false, error: 'Only HTTPS links are allowed' };
     }
     const host = u.hostname.toLowerCase();
     const prefix = `/${repoSlug.owner}/${repoSlug.repo}`.toLowerCase();
@@ -2494,7 +2494,7 @@ app.api('/api/open-url', async (data = {}) => {
       return { ok: true };
     }
   } catch {}
-  return { ok: false, error: '仅允许打开插件官方 GitHub 或 Google Cloud 配置页面' };
+  return { ok: false, error: 'Only official GitHub or Google Cloud Console URLs are allowed' };
 });
 
 // ==================== AI 接管与抢算力 HTTP 控制接口 ====================
@@ -2536,7 +2536,7 @@ app.api('/api/ai/specs', async (data = {}) => {
   try {
     const hint = data?.account || data?.account_id || null;
     const acc = resolveAccount(hint);
-    if (!acc) return { ok: false, error: hint ? `未找到目标账号: ${hint}` : '尚未登录 Google 账号' };
+    if (!acc) return { ok: false, error: hint ? `Account not found: ${hint}` : 'Not signed in to Google' };
     const specRes = await colabRequest('GET', '/v1beta/runtimespecs', null, { accountId: acc.id });
     const specs = (specRes.runtimeSpecs || specRes.specs || []).map(normalizeSpec);
     return { ok: true, account: acc.email, account_label: acc.label, specs };

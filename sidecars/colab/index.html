@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Colab 算力面板</title>
+  <title>Colab Compute Panel</title>
   <script src="/preload.js"></script>
   <style>
     :root {
@@ -1423,15 +1423,15 @@
     <header class="topbar">
       <div class="topbar-left">
         <span class="status-dot" id="statusDot"></span>
-        <span class="status-label" id="statusLabel">正在连接...</span>
+        <span class="status-label" id="statusLabel">Connecting...</span>
         <span class="ver-chip" id="pluginVersion"></span>
         <span class="toast-pill" id="toastEl" hidden></span>
       </div>
       <div class="topbar-actions">
-        <button type="button" class="icon-btn" id="refreshBtn" title="刷新算力与实例状态" disabled>
+        <button type="button" class="icon-btn" id="refreshBtn" title="Refresh balance and runtimes" disabled>
           <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
         </button>
-        <button type="button" class="icon-btn" id="settingsToggleBtn" title="进入 OAuth 凭证配置">
+        <button type="button" class="icon-btn" id="settingsToggleBtn" title="Open OAuth & Proxy Settings">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
       </div>
@@ -1445,10 +1445,10 @@
     <!-- 授权等待横幅（支持复制链接与取消授权） -->
     <div class="surface drawer" id="authPendingBar" hidden style="padding:9px 12px;gap:6px;">
       <div class="row">
-        <span class="muted">正在等待浏览器完成 Google OAuth 授权...</span>
+        <span class="muted">Waiting for Google OAuth authorization in browser...</span>
         <div class="row-actions">
-          <button type="button" class="btn btn-sm" id="copyPendingAuthUrlBtn">复制链接</button>
-          <button type="button" class="btn btn-sm btn-danger" id="cancelAuthBtn">取消授权</button>
+          <button type="button" class="btn btn-sm" id="copyPendingAuthUrlBtn">Copy Link</button>
+          <button type="button" class="btn btn-sm btn-danger" id="cancelAuthBtn">Cancel</button>
         </div>
       </div>
     </div>
@@ -1456,55 +1456,55 @@
     <!-- 多账号卡片列表（对齐图二风格：展示全部账号、当前使用与各自算力状态） -->
     <section class="section" id="accountsSection" hidden>
       <div class="section-head">
-        <span class="section-title">Google 账号 <span class="count-tag" id="mainAccountsCountTag">0</span></span>
-        <button type="button" class="btn btn-sm" id="openAddAccountBtn">+ 添加账号</button>
+        <span class="section-title">Google Accounts <span class="count-tag" id="mainAccountsCountTag">0</span></span>
+        <button type="button" class="btn btn-sm" id="openAddAccountBtn">+ Add Account</button>
       </div>
 
       <!-- 添加账号 / 独立 OAuth 凭证配置抽屉（点击加号先选凭证，不直接硬跳） -->
       <div class="surface drawer" id="addAccountDrawer" hidden>
         <div class="row">
-          <span class="section-title" id="addAccountTitle">添加 Google 账号</span>
-          <button type="button" class="btn btn-sm btn-ghost" id="closeAddAccountBtn">取消</button>
+          <span class="section-title" id="addAccountTitle">Add Google Account</span>
+          <button type="button" class="btn btn-sm btn-ghost" id="closeAddAccountBtn">Cancel</button>
         </div>
 
         <div class="seg-tabs" role="tablist">
-          <button type="button" class="seg-tab active" id="oauthModeCustomTab" data-oauth-mode="custom">独立 client_secret.json</button>
-          <button type="button" class="seg-tab" id="oauthModeSharedTab" data-oauth-mode="shared">复用默认 OAuth</button>
+          <button type="button" class="seg-tab active" id="oauthModeCustomTab" data-oauth-mode="custom">Custom client_secret.json</button>
+          <button type="button" class="seg-tab" id="oauthModeSharedTab" data-oauth-mode="shared">Use Default OAuth</button>
         </div>
 
         <div class="banner err" id="addAccountError" hidden></div>
 
         <div class="field">
-          <label class="field-label" for="addAccountLabelInput">账号别名（可选）</label>
-          <input class="input" id="addAccountLabelInput" type="text" placeholder="如 主号 / 学术号，留空默认使用邮箱前缀" autocomplete="off" />
+          <label class="field-label" for="addAccountLabelInput">Account Alias (Optional)</label>
+          <input class="input" id="addAccountLabelInput" type="text" placeholder="e.g. Personal / Work (defaults to email prefix)" autocomplete="off" />
         </div>
 
         <div id="addAccountCustomFields" style="display:flex;flex-direction:column;gap:8px;">
           <div class="step-links">
-            <a class="step-chip" href="https://console.cloud.google.com/apis/library/colaboratory.googleapis.com" data-external-url="https://console.cloud.google.com/apis/library/colaboratory.googleapis.com">1. 启用 API</a>
-            <a class="step-chip" href="https://console.cloud.google.com/auth/audience" data-external-url="https://console.cloud.google.com/auth/audience">2. 测试用户</a>
-            <a class="step-chip" href="https://console.cloud.google.com/auth/scopes" data-external-url="https://console.cloud.google.com/auth/scopes">3. 权限范围</a>
-            <a class="step-chip" href="https://console.cloud.google.com/apis/credentials/oauthclient" data-external-url="https://console.cloud.google.com/apis/credentials/oauthclient">4. 桌面凭证</a>
+            <a class="step-chip" href="https://console.cloud.google.com/apis/library/colaboratory.googleapis.com" data-external-url="https://console.cloud.google.com/apis/library/colaboratory.googleapis.com">1. Enable API</a>
+            <a class="step-chip" href="https://console.cloud.google.com/auth/audience" data-external-url="https://console.cloud.google.com/auth/audience">2. Test Users</a>
+            <a class="step-chip" href="https://console.cloud.google.com/auth/scopes" data-external-url="https://console.cloud.google.com/auth/scopes">3. Scopes</a>
+            <a class="step-chip" href="https://console.cloud.google.com/apis/credentials/oauthclient" data-external-url="https://console.cloud.google.com/apis/credentials/oauthclient">4. Desktop OAuth</a>
           </div>
           <div class="field">
             <div class="file-pick-row">
-              <label class="field-label" for="addAccountSecretInput">独立 OAuth JSON（client_secret.json）</label>
-              <button type="button" class="btn btn-sm" id="pickAccountSecretBtn">导入 .json 文件</button>
+              <label class="field-label" for="addAccountSecretInput">Custom OAuth JSON (client_secret.json)</label>
+              <button type="button" class="btn btn-sm" id="pickAccountSecretBtn">Import .json</button>
               <input type="file" id="addAccountSecretFile" accept=".json,application/json" hidden />
             </div>
-            <textarea class="textarea" id="addAccountSecretInput" placeholder="粘贴该账号独立的桌面端 client_secret.json 全文（每个 Google 账号可绑定各自的 GCP 项目凭证）"></textarea>
+            <textarea class="textarea" id="addAccountSecretInput" placeholder="Paste this account's Desktop client_secret.json (each Google account can use its own GCP project)"></textarea>
           </div>
           <div class="field">
-            <label class="field-label" for="addAccountProjectInput">Quota Project ID（可选）</label>
-            <input class="input" id="addAccountProjectInput" type="text" placeholder="留空则自动使用 JSON 中的 project_id" autocomplete="off" />
+            <label class="field-label" for="addAccountProjectInput">Quota Project ID (Optional)</label>
+            <input class="input" id="addAccountProjectInput" type="text" placeholder="Leave empty to use project_id from JSON" autocomplete="off" />
           </div>
         </div>
 
         <div class="muted" id="addAccountSharedHint" hidden style="font-size:11px;line-height:1.45;"></div>
 
         <div class="row" style="justify-content:flex-end;">
-          <button type="button" class="btn btn-sm" id="cancelAddAccountBtn">取消</button>
-          <button type="button" class="btn btn-sm btn-primary" id="submitAddAccountBtn">开始浏览器授权</button>
+          <button type="button" class="btn btn-sm" id="cancelAddAccountBtn">Cancel</button>
+          <button type="button" class="btn btn-sm btn-primary" id="submitAddAccountBtn">Authorize in Browser</button>
         </div>
       </div>
 
@@ -1514,14 +1514,14 @@
     <!-- 未登录引导与快捷开关条 -->
     <section class="surface" id="heroCard">
       <div class="drawer" id="heroGuestBody" hidden>
-        <div class="muted" id="guestDesc">请先导入 client_secret.json 并登录 Google 账号以连接 Colab。</div>
-        <button type="button" class="btn btn-primary btn-full" id="loginBtn">添加 / 登录 Google 账号</button>
-        <button type="button" class="btn btn-full" id="guestConfigBtn" hidden>导入 OAuth 凭证并登录</button>
+        <div class="muted" id="guestDesc">Import client_secret.json and sign in with Google to connect Colab.</div>
+        <button type="button" class="btn btn-primary btn-full" id="loginBtn">Add / Sign In Google Account</button>
+        <button type="button" class="btn btn-full" id="guestConfigBtn" hidden>Import OAuth & Sign In</button>
         <div class="row" id="authUrlRow" hidden>
-          <span class="muted">浏览器未自动弹出？</span>
+          <span class="muted">Browser did not open?</span>
           <div class="row-actions">
-            <button type="button" class="btn btn-sm" id="copyAuthUrlBtn">复制授权链接</button>
-            <button type="button" class="btn btn-sm btn-danger" id="cancelGuestAuthBtn">取消</button>
+            <button type="button" class="btn btn-sm" id="copyAuthUrlBtn">Copy Auth Link</button>
+            <button type="button" class="btn btn-sm btn-danger" id="cancelGuestAuthBtn">Cancel</button>
           </div>
         </div>
       </div>
@@ -1529,15 +1529,15 @@
       <div class="switch-strip" id="switchStrip">
         <button type="button" class="switch-cell" id="keepAliveSwitch" role="switch" aria-checked="true" hidden>
           <span class="switch-meta">
-            <span class="switch-title">后台保活</span>
-            <span class="switch-desc" id="keepAliveDesc">每 4m 后台心跳</span>
+            <span class="switch-title">Background Keep-Alive</span>
+            <span class="switch-desc" id="keepAliveDesc">Heartbeat every 4m</span>
           </span>
           <span class="toggle-track"></span>
         </button>
         <button type="button" class="switch-cell" id="overviewEmbedSwitch" role="switch" aria-checked="false" hidden>
           <span class="switch-meta">
-            <span class="switch-title">概览嵌入</span>
-            <span class="switch-desc" id="overviewEmbedDesc">未启用</span>
+            <span class="switch-title">Overview Embed</span>
+            <span class="switch-desc" id="overviewEmbedDesc">Disabled</span>
           </span>
           <span class="toggle-track"></span>
         </button>
@@ -1547,7 +1547,7 @@
     <!-- 运行中实例 -->
     <section class="section" id="runtimesSection" hidden>
       <div class="section-head">
-        <span class="section-title">运行中实例 <span class="count-tag" id="rtCountPill">0</span> <span class="count-tag" id="rtAccountTag" hidden></span></span>
+        <span class="section-title">Active Runtimes <span class="count-tag" id="rtCountPill">0</span> <span class="count-tag" id="rtAccountTag" hidden></span></span>
         <span class="muted" id="rtOtherSummary" hidden style="font-size:10.5px;"></span>
       </div>
       <div class="rt-list" id="runtimesList"></div>
@@ -1556,22 +1556,22 @@
     <!-- 排队抢算力 -->
     <section class="section" id="queueSection" hidden>
       <div class="section-head">
-        <span class="section-title">排队抢算力 <span class="count-tag" id="queueAccountTag" hidden></span></span>
-        <span class="count-tag" id="queueBadgePill">空闲</span>
+        <span class="section-title">GPU Auto-Queue <span class="count-tag" id="queueAccountTag" hidden></span></span>
+        <span class="count-tag" id="queueBadgePill">Idle</span>
       </div>
       <div class="surface queue-body">
         <select class="select" id="specSelect"></select>
         <div class="queue-controls">
-          <label class="interval-box" title="排队轮询间隔（15~300 秒）">
-            <span>间隔</span>
+          <label class="interval-box" title="Polling interval (15-300 sec)">
+            <span>Every</span>
             <input id="intervalInput" type="number" min="15" max="300" value="30" />
-            <span>秒</span>
+            <span>s</span>
           </label>
-          <button type="button" class="btn btn-primary queue-cta" id="queueActionBtn">开始抢算力</button>
+          <button type="button" class="btn btn-primary queue-cta" id="queueActionBtn">Start Queue</button>
         </div>
         <div id="queueStatusBox" hidden style="display:flex;flex-direction:column;gap:6px;">
           <div class="row muted" style="font-size:11px;">
-            <span id="queueStatusText" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">空闲</span>
+            <span id="queueStatusText" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Idle</span>
             <span id="queueAttemptsText" style="flex:none;font-variant-numeric:tabular-nums;">#0</span>
           </div>
           <div class="queue-logs" id="queueLogsBox" hidden></div>
@@ -1583,16 +1583,16 @@
     <section class="surface update-footer" id="updateCard">
       <div class="row">
         <div class="row-left">
-          <span class="section-title">版本与热更新</span>
-          <span class="count-tag" id="updateStatusTag" hidden>新版本</span>
+          <span class="section-title">Version & Updates</span>
+          <span class="count-tag" id="updateStatusTag" hidden>Update Available</span>
         </div>
         <div class="row-actions">
-          <button type="button" class="btn btn-sm" id="checkUpdateBtn">检测更新</button>
-          <button type="button" class="btn btn-sm btn-primary" id="installUpdateBtn" hidden>一键热更新</button>
-          <a class="btn btn-sm btn-ghost" id="releaseLink" href="https://github.com/cyscjl/agy-colab-panel/releases" data-external-url="https://github.com/cyscjl/agy-colab-panel/releases">下载页</a>
+          <button type="button" class="btn btn-sm" id="checkUpdateBtn">Check Updates</button>
+          <button type="button" class="btn btn-sm btn-primary" id="installUpdateBtn" hidden>Hot Update</button>
+          <a class="btn btn-sm btn-ghost" id="releaseLink" href="https://github.com/qazi0/agy-colab-panel/releases" data-external-url="https://github.com/qazi0/agy-colab-panel/releases">Releases</a>
         </div>
       </div>
-      <div class="update-feedback" id="updateFeedback">正在同步插件版本状态...</div>
+      <div class="update-feedback" id="updateFeedback">Checking plugin version...</div>
       <pre class="update-notes" id="updateNotes" hidden></pre>
     </section>
 
@@ -1603,17 +1603,17 @@
           <span class="guide-chev" aria-hidden="true">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
           </span>
-          <span class="section-title">运行机制与说明</span>
-          <span class="count-tag" id="mcpStatusTag" hidden>MCP 已注入</span>
+          <span class="section-title">How It Works</span>
+          <span class="count-tag" id="mcpStatusTag" hidden>MCP Active</span>
         </div>
-        <span class="guide-stats" id="keepAliveStatsText">每 4 分钟独立调度</span>
+        <span class="guide-stats" id="keepAliveStatsText">4m background scheduler</span>
       </summary>
       <ul class="guide-list">
-        <li><strong>独立后台保活</strong>：Sidecar 每 4 分钟巡检并向空闲内核发静默 WebSocket 心跳（重置约 90m 闲置释放倒计时），忙碌内核仅发状态探针不干扰训练；关闭本窗口或概览后仍持续生效。</li>
-        <li><strong>Token 自动续期</strong>：Google 签发的 OAuth 令牌与实例代理凭证均约 60m 失效，<strong>本插件后台进程</strong>会自动用 <code>refresh_token</code> 换新令牌并在巡检时拉取新代理凭证，避免 1 小时后因凭证过期导致监控、保活和抢算力中断；凭证轮换<strong>不会回收或重启云端实例</strong>，仅在 GCP 测试模式下 Refresh Token 约 7 天过期时需重新登录。</li>
-        <li><strong>内置 MCP 自动注入</strong>：插件自动向 Antigravity 注入 <code>agy-colab-panel-sniper</code>（8 个工具，支持多账号切换），AI 可直接查 CU 余额、排队抢算力、开关保活与释放实例，与本面板共享实时状态；搭配 Google 官方 Colab MCP 可直接在抢到的 GPU 上执行代码。</li>
-        <li><strong>免 TUN 代理与智能退让</strong>：内置 HTTP / HTTPS / SOCKS5 与 WebSocket 代理隧道（设置页可一键自动检测并测试连通，即时生效无需重启）；若检测到 Agy Powertools 或其他插件已开启免 TUN，本插件会自动智能退让并直接复用其代理；未配置时自动回退系统代理，不可用再直连。</li>
-        <li><strong>时长与额度上限</strong>：保活仅防闲置断开，Colab 单次最长运行上限（Free 约 12h / Pro 约 24h）及 CU 耗尽仍会触发回收。</li>
+        <li><strong>Background Keep-Alive</strong>: Sidecar checks every 4 minutes and sends silent WebSocket heartbeats to idle kernels (resetting the ~90m idle timeout) and lightweight probes to busy kernels without interrupting jobs, even when this panel is closed.</li>
+        <li><strong>Auto Token Refresh</strong>: Google OAuth and proxy tokens expire after ~60m. The sidecar automatically refreshes them using <code>refresh_token</code> without restarting cloud runtimes. In GCP Testing mode, re-sign-in is needed after ~7 days.</li>
+        <li><strong>Built-In MCP Server</strong>: Automatically registers <code>agy-colab-panel-sniper</code> (8 tools) so the agent can check CU balances, switch accounts, queue GPUs, toggle keep-alive, and release runtimes in sync with this panel.</li>
+        <li><strong>No-TUN Proxy & Smart Deferral</strong>: Built-in HTTP/HTTPS/SOCKS5 and WebSocket proxy tunneling. Automatically reuses Agy Powertools or env proxies if detected; otherwise falls back to OS proxy or direct connection.</li>
+        <li><strong>Runtime & Quota Limits</strong>: Keep-alive prevents idle disconnect only; Colab max session duration (Free ~12h / Pro ~24h) and CU depletion still reclaim runtimes.</li>
       </ul>
     </details>
   </div>
@@ -1623,54 +1623,54 @@
     <div class="subview-bar">
       <button type="button" class="back-btn" id="closeSettingsBtn">
         <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
-        <span>返回面板</span>
+        <span>Back to Panel</span>
       </button>
-      <button type="button" class="btn btn-sm btn-danger" id="logoutBtn" hidden>退出登录</button>
+      <button type="button" class="btn btn-sm btn-danger" id="logoutBtn" hidden>Sign Out</button>
     </div>
 
     <div class="banner err" id="settingsErrorBanner" hidden></div>
 
     <section class="surface drawer" id="accountsManageCard">
       <div class="row">
-        <span class="section-title">已连接账号 <span class="count-tag" id="accountsCountTag">0</span></span>
-        <button type="button" class="btn btn-sm btn-primary" id="addAccountBtn">+ 添加 Google 账号</button>
+        <span class="section-title">Connected Accounts <span class="count-tag" id="accountsCountTag">0</span></span>
+        <button type="button" class="btn btn-sm btn-primary" id="addAccountBtn">+ Add Google Account</button>
       </div>
       <div class="account-manage-list" id="accountsManageList"></div>
     </section>
 
     <section class="surface drawer" id="settingsCard">
       <div class="row">
-        <span class="section-title" id="oauthCredLabel">默认全局 OAuth 凭证（未配置）</span>
+        <span class="section-title" id="oauthCredLabel">Default Global OAuth Credential (Not Configured)</span>
       </div>
-      <div class="muted" style="font-size:10.5px;line-height:1.45;">仅作为未单独绑定 OAuth 文件账号的默认回退凭证；如需为其他 Google 账号绑定各自的 <code>client_secret.json</code>，请在主面板「+ 添加账号」或账号卡片的 🔑 按钮中导入。</div>
+      <div class="muted" style="font-size:10.5px;line-height:1.45;">Used as the fallback credential for accounts without their own OAuth file. To bind a separate <code>client_secret.json</code> per Google account, use "+ Add Account" or the key button on any account card.</div>
       <div class="step-links">
-        <a class="step-chip" href="https://console.cloud.google.com/apis/library/colaboratory.googleapis.com" data-external-url="https://console.cloud.google.com/apis/library/colaboratory.googleapis.com">1. 启用 API</a>
-        <a class="step-chip" href="https://console.cloud.google.com/auth/audience" data-external-url="https://console.cloud.google.com/auth/audience">2. 测试用户</a>
-        <a class="step-chip" href="https://console.cloud.google.com/auth/scopes" data-external-url="https://console.cloud.google.com/auth/scopes">3. 权限范围</a>
-        <a class="step-chip" href="https://console.cloud.google.com/apis/credentials/oauthclient" data-external-url="https://console.cloud.google.com/apis/credentials/oauthclient">4. 桌面凭证</a>
+        <a class="step-chip" href="https://console.cloud.google.com/apis/library/colaboratory.googleapis.com" data-external-url="https://console.cloud.google.com/apis/library/colaboratory.googleapis.com">1. Enable API</a>
+        <a class="step-chip" href="https://console.cloud.google.com/auth/audience" data-external-url="https://console.cloud.google.com/auth/audience">2. Test Users</a>
+        <a class="step-chip" href="https://console.cloud.google.com/auth/scopes" data-external-url="https://console.cloud.google.com/auth/scopes">3. Scopes</a>
+        <a class="step-chip" href="https://console.cloud.google.com/apis/credentials/oauthclient" data-external-url="https://console.cloud.google.com/apis/credentials/oauthclient">4. Desktop OAuth</a>
       </div>
       <div class="field">
-        <label class="field-label" for="secretJsonInput">桌面端 OAuth JSON（client_secret.json）</label>
-        <textarea class="textarea" id="secretJsonInput" placeholder="粘贴从 Google Cloud 下载的桌面端 client_secret.json 全文"></textarea>
+        <label class="field-label" for="secretJsonInput">Desktop OAuth JSON (client_secret.json)</label>
+        <textarea class="textarea" id="secretJsonInput" placeholder="Paste the full Desktop client_secret.json downloaded from Google Cloud"></textarea>
       </div>
       <div class="field">
-        <label class="field-label" for="projectIdInput">Quota Project ID（可选）</label>
-        <input class="input" id="projectIdInput" type="text" placeholder="留空则自动使用 JSON 中的 project_id" />
+        <label class="field-label" for="projectIdInput">Quota Project ID (Optional)</label>
+        <input class="input" id="projectIdInput" type="text" placeholder="Leave empty to use project_id from JSON" />
       </div>
       <div class="row" style="justify-content:flex-end;">
-        <button type="button" class="btn btn-primary" id="saveConfigBtn">保存并返回</button>
+        <button type="button" class="btn btn-primary" id="saveConfigBtn">Save & Back</button>
       </div>
     </section>
 
     <section class="surface drawer" id="proxySettingsCard">
       <div class="row">
         <div class="row-left">
-          <span class="section-title">独立代理（免 TUN）</span>
-          <span class="count-tag" id="proxyModeTag">直连</span>
+          <span class="section-title">Standalone Proxy (No-TUN)</span>
+          <span class="count-tag" id="proxyModeTag">Direct</span>
         </div>
         <div class="row-actions">
-          <button type="button" class="btn btn-sm" id="detectProxyBtn">自动检测</button>
-          <button type="button" class="btn btn-sm" id="testProxyBtn">测试连通</button>
+          <button type="button" class="btn btn-sm" id="detectProxyBtn">Auto Detect</button>
+          <button type="button" class="btn btn-sm" id="testProxyBtn">Test Connection</button>
         </div>
       </div>
 
@@ -1679,30 +1679,30 @@
       <div class="proxy-switch-box">
         <button type="button" class="switch-cell" id="proxyEnabledSwitch" role="switch" aria-checked="false">
           <span class="switch-meta">
-            <span class="switch-title">启用独立代理</span>
-            <span class="switch-desc" id="proxyEnabledDesc">未开启（自动回退系统代理）</span>
+            <span class="switch-title">Enable Standalone Proxy</span>
+            <span class="switch-desc" id="proxyEnabledDesc">Off (falls back to system proxy)</span>
           </span>
           <span class="toggle-track"></span>
         </button>
       </div>
 
       <div class="field">
-        <label class="field-label" for="proxyUrlInput">代理地址（支持 http:// / https:// / socks5://）</label>
-        <input class="input" id="proxyUrlInput" type="text" placeholder="例如 http://127.0.0.1:7890 或 socks5://127.0.0.1:10808" autocomplete="off" />
+        <label class="field-label" for="proxyUrlInput">Proxy URL (http://, https://, or socks5://)</label>
+        <input class="input" id="proxyUrlInput" type="text" placeholder="e.g. http://127.0.0.1:7890 or socks5://127.0.0.1:10808" autocomplete="off" />
       </div>
 
       <div class="proxy-candidates" id="proxyCandidatesBox" hidden></div>
 
       <div class="field">
-        <label class="field-label" for="proxyBypassInput">直连白名单（NO_PROXY，逗号分隔）</label>
+        <label class="field-label" for="proxyBypassInput">Direct Bypass List (NO_PROXY, comma-separated)</label>
         <input class="input" id="proxyBypassInput" type="text" placeholder="localhost,127.0.0.1,::1" autocomplete="off" />
       </div>
 
       <div class="banner" id="proxyFeedbackEl" hidden></div>
 
       <div class="row">
-        <span class="muted" style="font-size:10.5px;">仅作用于 Colab 面板与保活心跳，即时生效</span>
-        <button type="button" class="btn btn-primary" id="saveProxyBtn">保存代理</button>
+        <span class="muted" style="font-size:10.5px;">Applies only to Colab Panel & keep-alive; takes effect immediately</span>
+        <button type="button" class="btn btn-primary" id="saveProxyBtn">Save Proxy</button>
       </div>
     </section>
   </div>
@@ -1810,7 +1810,7 @@
 
       const state = {
         version: '',
-        releasesUrl: 'https://github.com/cyscjl/agy-colab-panel/releases',
+        releasesUrl: 'https://github.com/qazi0/agy-colab-panel/releases',
         latestReleaseUrl: '',
         showSettings: false,
         showUpdate: false,
@@ -1848,7 +1848,7 @@
             return 30;
           }
         })(),
-        queue: { running: false, attempts: 0, status_text: '空闲', logs: [] },
+        queue: { running: false, attempts: 0, status_text: 'Idle', logs: [] },
         wasQueueRunning: false,
         latestUpdate: null,
         checkingUpdate: false,
@@ -1960,11 +1960,11 @@
         try {
           const ov = await callApi('/api/accounts/switch', { account_id: id, refresh: true });
           if (seq !== switchReqSeq) return;
-          if (ov?.ok === false) throw new Error(ov.error || '切换失败');
+          if (ov?.ok === false) throw new Error(ov.error || 'Switch failed');
           applyOverviewPayload(ov);
           await pollQueueStatus({ silent: true });
           const switchedLabel = ov?.account_label || ov?.active_account?.label || nextMeta?.label || id;
-          showToast(`已切换到 ${switchedLabel}`);
+          showToast(`Switched to ${switchedLabel}`);
         } catch (err) {
           if (seq !== switchReqSeq) return;
           state.error = err.message || String(err);
@@ -2052,12 +2052,12 @@
         if (raw.includes('PRO_PLUS') || raw.includes('PRO+')) return { label: 'PRO+', tone: 'proplus' };
         if (raw.includes('PRO')) return { label: 'PRO', tone: 'pro' };
         if (raw.includes('FREE')) return { label: 'FREE', tone: 'free' };
-        return { label: raw || '已登录', tone: 'free' };
+        return { label: raw || 'Signed In', tone: 'free' };
       }
 
       function formatShapeLabel(rawShape) {
         const s = String(rawShape || 'STANDARD').replace(/^SHAPE_/, '');
-        return s === 'HIGHMEM' ? '高内存' : s === 'STANDARD' ? '标准' : s;
+        return s === 'HIGHMEM' ? 'High-RAM' : s === 'STANDARD' ? 'Standard' : s;
       }
 
       function parseRegionFromUrl(url = '') {
@@ -2065,18 +2065,18 @@
         if (!m) return null;
         const code = m[1].toLowerCase();
         const map = {
-          'asia-southeast1': '新加坡',
-          'asia-east1': '台湾',
-          'asia-northeast1': '东京',
-          'asia-northeast3': '首尔',
-          'asia-south1': '孟买',
-          'us-central1': '美中',
-          'us-west1': '美西',
-          'us-west4': '美西',
-          'us-east1': '美东',
-          'us-east4': '美东',
-          'europe-west1': '比利时',
-          'europe-west4': '荷兰',
+          'asia-southeast1': 'Singapore',
+          'asia-east1': 'Taiwan',
+          'asia-northeast1': 'Tokyo',
+          'asia-northeast3': 'Seoul',
+          'asia-south1': 'Mumbai',
+          'us-central1': 'US Central',
+          'us-west1': 'US West',
+          'us-west4': 'US West',
+          'us-east1': 'US East',
+          'us-east4': 'US East',
+          'europe-west1': 'Belgium',
+          'europe-west4': 'Netherlands',
         };
         return { code, label: map[code] || code };
       }
@@ -2094,14 +2094,14 @@
         if (!iso) return '';
         const d = new Date(iso);
         if (Number.isNaN(d.getTime())) return '';
-        return d.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+        return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
       }
 
       function formatCheckTime(ts) {
         if (!ts) return '';
         const d = new Date(ts);
         if (Number.isNaN(d.getTime())) return '';
-        return d.toLocaleString('zh-CN', { hour12: false });
+        return d.toLocaleString('en-US', { hour12: false });
       }
 
       function formatGiB(bytes, digits = 1) {
@@ -2141,25 +2141,25 @@
 
         if (state.failCount >= 2) {
           el.statusDot.className = 'status-dot error';
-          el.statusLabel.textContent = '连接中断';
+          el.statusLabel.textContent = 'Disconnected';
         } else if (!state.connected) {
           el.statusDot.className = 'status-dot';
-          el.statusLabel.textContent = '正在连接...';
+          el.statusLabel.textContent = 'Connecting...';
         } else if (state.queue?.running) {
           el.statusDot.className = 'status-dot queuing';
           const qAcc = state.queue.account_label ? `${state.queue.account_label} · ` : '';
-          el.statusLabel.textContent = `${qAcc}排队抢算力 #${state.queue.attempts || 1}`;
+          el.statusLabel.textContent = `${qAcc}Queueing #${state.queue.attempts || 1}`;
         } else if (state.authenticated) {
           el.statusDot.className = 'status-dot online';
           const accPrefix = state.activeAccount?.label ? `${state.activeAccount.label} · ` : '';
           el.statusLabel.textContent =
-            state.runtimes.length > 0 ? `${accPrefix}${state.runtimes.length} 台实例运行中` : `${accPrefix}Colab 已连接`;
+            state.runtimes.length > 0 ? `${accPrefix}${state.runtimes.length} active runtime(s)` : `${accPrefix}Colab Connected`;
         } else if (state.loginState === 'pending') {
           el.statusDot.className = 'status-dot queuing';
-          el.statusLabel.textContent = '等待浏览器授权...';
+          el.statusLabel.textContent = 'Waiting for browser auth...';
         } else {
           el.statusDot.className = 'status-dot';
-          el.statusLabel.textContent = state.hasClientId ? '未登录' : '待配置 OAuth';
+          el.statusLabel.textContent = state.hasClientId ? 'Not Signed In' : 'OAuth Setup Required';
         }
 
         el.refreshBtn.disabled = Boolean(state.loading || !state.authenticated);
@@ -2169,7 +2169,7 @@
         if (state.failCount >= 2) {
           el.disconnectBanner.hidden = false;
           el.disconnectBanner.textContent =
-            '后台 Sidecar 连接中断（可能已热更新至新端口），请关闭此插件标签页后重新打开即可恢复。';
+            'Sidecar connection lost (possibly hot-reloaded to a new port). Close and reopen this plugin tab to reconnect.';
         } else {
           el.disconnectBanner.hidden = true;
         }
@@ -2179,9 +2179,9 @@
           const reauthButtons =
             state.authenticated && (state.needsReauth || state.loginState === 'pending')
               ? `<div class="row" style="justify-content:flex-end;gap:6px;">
-                  ${state.authUrl && state.loginState === 'pending' ? '<button type="button" class="btn btn-sm" data-action="copy-auth-url">复制链接</button>' : ''}
+                  ${state.authUrl && state.loginState === 'pending' ? '<button type="button" class="btn btn-sm" data-action="copy-auth-url">Copy Link</button>' : ''}
                   <button type="button" class="btn btn-sm btn-primary" data-action="login" ${state.loginState === 'pending' ? 'disabled' : ''}>
-                    ${state.loginState === 'pending' ? '等待浏览器授权...' : '重新授权'}
+                    ${state.loginState === 'pending' ? 'Waiting for browser auth...' : 'Re-authorize'}
                   </button>
                 </div>`
               : '';
@@ -2193,17 +2193,17 @@
       }
 
       function formatRelativeAgo(isoStr) {
-        if (!isoStr) return '待同步';
+        if (!isoStr) return 'Not synced';
         const ts = new Date(isoStr).getTime();
-        if (!Number.isFinite(ts)) return '待同步';
+        if (!Number.isFinite(ts)) return 'Not synced';
         const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
-        if (diffSec < 45) return '更新于 刚刚';
+        if (diffSec < 45) return 'Updated just now';
         const mins = Math.floor(diffSec / 60);
-        if (mins < 60) return `更新于 ${mins} 分钟前`;
+        if (mins < 60) return `Updated ${mins}m ago`;
         const hours = Math.floor(mins / 60);
-        if (hours < 24) return `更新于 ${hours} 小时前`;
+        if (hours < 24) return `Updated ${hours}h ago`;
         const days = Math.floor(hours / 24);
-        return `更新于 ${days} 天前`;
+        return `Updated ${days}d ago`;
       }
 
       function formatTierForAccount(acc) {
@@ -2211,7 +2211,7 @@
         if (raw.includes('PRO_PLUS') || raw.includes('PRO+')) return { label: 'PRO+', tone: 'proplus' };
         if (raw.includes('PRO')) return { label: 'PRO', tone: 'pro' };
         if (raw.includes('FREE')) return { label: 'FREE', tone: 'free' };
-        return { label: acc?.authenticated ? 'COLAB' : '未授权', tone: 'free' };
+        return { label: acc?.authenticated ? 'COLAB' : 'Unauth', tone: 'free' };
       }
 
       function openAddAccountDrawer(targetAcc = null) {
@@ -2246,8 +2246,8 @@
 
         const target = state.addAccountTarget;
         el.addAccountTitle.textContent = target
-          ? `配置 OAuth / 重新授权 · ${target.label || target.email}`
-          : '添加 Google 账号';
+          ? `Configure OAuth / Re-auth · ${target.label || target.email}`
+          : 'Add Google Account';
 
         const canUseShared = Boolean(state.hasClientId);
         if (!canUseShared && state.addAccountMode === 'shared') {
@@ -2263,18 +2263,18 @@
 
         if (!isCustom) {
           el.addAccountSharedHint.textContent = target
-            ? `将使用默认 OAuth 凭证（${state.clientIdPreview || '已配置'}）为 ${target.email || target.label} 发起重新授权。`
-            : `将复用默认 OAuth 凭证（${state.clientIdPreview || '已配置'}）发起授权。请确认新账号已加入对应 GCP 项目的「测试用户」列表；若新账号有独立的 GCP 项目，请切换到左侧「独立 client_secret.json」。`;
+            ? `Will re-authorize ${target.email || target.label} using the default OAuth credential (${state.clientIdPreview || 'configured'}).`
+            : `Will authorize using the default OAuth credential (${state.clientIdPreview || 'configured'}). Make sure the account is listed under GCP Test Users, or switch to "Custom client_secret.json".`;
         } else if (target?.has_custom_oauth) {
-          el.addAccountSecretInput.placeholder = `当前已绑定独立凭证 (${target.client_id_preview || '已配置'})；留空则沿用原凭证直接重登，或粘贴新 JSON 替换`;
+          el.addAccountSecretInput.placeholder = `Custom credential bound (${target.client_id_preview || 'configured'}); leave empty to reuse or paste new JSON to replace`;
         } else {
-          el.addAccountSecretInput.placeholder = '粘贴该账号独立的桌面端 client_secret.json 全文（每个 Google 账号可绑定各自的 GCP 项目凭证）';
+          el.addAccountSecretInput.placeholder = 'Paste this account\'s Desktop client_secret.json (each Google account can bind its own GCP project)';
         }
 
         el.addAccountError.hidden = !state.addAccountError;
         if (state.addAccountError) el.addAccountError.textContent = state.addAccountError;
         el.submitAddAccountBtn.disabled = state.loginState === 'pending';
-        el.submitAddAccountBtn.textContent = state.loginState === 'pending' ? '等待浏览器授权...' : '开始浏览器授权';
+        el.submitAddAccountBtn.textContent = state.loginState === 'pending' ? 'Waiting for browser auth...' : 'Authorize in Browser';
       }
 
       function renderAccountsCards() {
@@ -2321,10 +2321,10 @@
             let balCls = 'muted';
             let balPct = 0;
             if (!acc.authenticated || acc.needs_reauth) {
-              balDisplay = '需重新授权';
+              balDisplay = 'Re-auth needed';
               balCls = 'warn';
             } else if (isActive && (liveCcu?.needs_reauth || !state.hasBalanceScope)) {
-              balDisplay = '需重登查余额';
+              balDisplay = 'Re-auth for CU';
               balCls = 'warn';
             } else if (bal != null) {
               balDisplay = `${bal >= 100 ? bal.toFixed(1) : bal.toFixed(2)} CU`;
@@ -2333,14 +2333,14 @@
               balPct = Math.max(4, Math.min(100, Math.round((bal / refCap) * 100)));
             }
 
-            let rtDisplay = '0 台 · 无消耗';
+            let rtDisplay = '0 active · Idle';
             let rtCls = 'muted';
             let rtBarCls = 'muted';
             let rtBarPct = 0;
             if (rtCount > 0) {
               const accelPart = liveAccel ? ` (${liveAccel})` : '';
               const ratePart = rate > 0 ? ` · ${rate.toFixed(1)}/h` : '';
-              rtDisplay = `${rtCount} 台${accelPart}${ratePart}`;
+              rtDisplay = `${rtCount} active${accelPart}${ratePart}`;
               rtCls = 'ok';
               rtBarCls = 'ok';
               rtBarPct = 100;
@@ -2353,14 +2353,14 @@
 
             const isRenaming = state.renamingAccountId === acc.id;
             const oauthTag = acc.has_custom_oauth
-              ? `<span class="acc-oauth-tag" title="独立 OAuth Client: ${escapeHtml(acc.client_id_preview || '已绑定')}">独立 OAuth</span>`
+              ? `<span class="acc-oauth-tag" title="Custom OAuth Client: ${escapeHtml(acc.client_id_preview || 'bound')}">Custom OAuth</span>`
               : '';
             const footRight = acc.quota_project_id
               ? `<span title="Quota Project ID">${escapeHtml(acc.quota_project_id)}</span>`
-              : (acc.has_custom_oauth ? `<span>${escapeHtml(acc.client_id_preview)}</span>` : '<span>默认 OAuth</span>');
+              : (acc.has_custom_oauth ? `<span>${escapeHtml(acc.client_id_preview)}</span>` : '<span>Default OAuth</span>');
 
             const footLeft = acc.error
-              ? `<span style="color:var(--ag-amber-text);" title="${escapeHtml(acc.error)}">同步异常 · ${escapeHtml(formatRelativeAgo(acc.fetched_at))}</span>`
+              ? `<span style="color:var(--ag-amber-text);" title="${escapeHtml(acc.error)}">Sync error · ${escapeHtml(formatRelativeAgo(acc.fetched_at))}</span>`
               : `<span>${escapeHtml(formatRelativeAgo(acc.fetched_at))}</span>`;
 
             return `<div class="acc-card${isActive ? ' active' : ''}" data-card-account="${escapeHtml(acc.id)}">
@@ -2371,7 +2371,7 @@
                     <div class="acc-title-row">
                       <span class="acc-name">${escapeHtml(displayName)}</span>
                       <span class="tier-badge" data-tone="${escapeHtml(tier.tone)}">${escapeHtml(tier.label)}</span>
-                      ${isActive ? '<span class="acc-current-tag">当前使用</span>' : ''}
+                      ${isActive ? '<span class="acc-current-tag">Active</span>' : ''}
                       ${oauthTag}
                     </div>
                     <div class="acc-email" title="${escapeHtml(acc.email || acc.id)}">${escapeHtml(acc.email || acc.id)}</div>
@@ -2379,20 +2379,20 @@
                 </div>
                 <div class="acc-actions">
                   ${isActive
-                    ? `<button type="button" class="acc-icon-btn${state.loading ? ' spinning' : ''}" data-acc-refresh="${escapeHtml(acc.id)}" title="刷新当前账号" ${state.loading ? 'disabled' : ''}>
+                    ? `<button type="button" class="acc-icon-btn${state.loading ? ' spinning' : ''}" data-acc-refresh="${escapeHtml(acc.id)}" title="Refresh account" ${state.loading ? 'disabled' : ''}>
                         <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
                       </button>`
-                    : `<button type="button" class="acc-icon-btn" data-acc-switch="${escapeHtml(acc.id)}" title="切换到此账号">
+                    : `<button type="button" class="acc-icon-btn" data-acc-switch="${escapeHtml(acc.id)}" title="Switch to this account">
                         <svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
                       </button>`
                   }
-                  <button type="button" class="acc-icon-btn" data-acc-rename="${escapeHtml(acc.id)}" title="修改账号别名">
+                  <button type="button" class="acc-icon-btn" data-acc-rename="${escapeHtml(acc.id)}" title="Rename account alias">
                     <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
                   </button>
-                  <button type="button" class="acc-icon-btn" data-acc-oauth="${escapeHtml(acc.id)}" title="配置独立 OAuth / 重新授权" ${state.loginState === 'pending' ? 'disabled' : ''}>
+                  <button type="button" class="acc-icon-btn" data-acc-oauth="${escapeHtml(acc.id)}" title="Configure custom OAuth / Re-authorize" ${state.loginState === 'pending' ? 'disabled' : ''}>
                     <svg viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
                   </button>
-                  <button type="button" class="acc-icon-btn danger" data-acc-remove="${escapeHtml(acc.id)}" title="移除此账号">
+                  <button type="button" class="acc-icon-btn danger" data-acc-remove="${escapeHtml(acc.id)}" title="Remove account">
                     <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
                   </button>
                 </div>
@@ -2400,23 +2400,23 @@
 
               ${isRenaming ? `
                 <div class="acc-rename-row">
-                  <input type="text" class="input" data-rename-input="${escapeHtml(acc.id)}" value="${escapeHtml(displayName)}" placeholder="输入新别名" />
-                  <button type="button" class="btn btn-sm btn-primary" data-rename-save="${escapeHtml(acc.id)}">保存</button>
-                  <button type="button" class="btn btn-sm" data-rename-cancel="1">取消</button>
+                  <input type="text" class="input" data-rename-input="${escapeHtml(acc.id)}" value="${escapeHtml(displayName)}" placeholder="Enter new alias" />
+                  <button type="button" class="btn btn-sm btn-primary" data-rename-save="${escapeHtml(acc.id)}">Save</button>
+                  <button type="button" class="btn btn-sm" data-rename-cancel="1">Cancel</button>
                 </div>
               ` : ''}
 
               <div class="acc-metrics">
                 <div class="acc-metric-col">
                   <div class="acc-metric-head">
-                    <span class="acc-metric-label">可用计算单元</span>
+                    <span class="acc-metric-label">Available CU</span>
                     <span class="acc-metric-val ${balCls}">${escapeHtml(balDisplay)}</span>
                   </div>
                   <div class="acc-bar-track"><div class="acc-bar-fill ${balCls === 'warn' ? 'warn' : bal == null ? 'muted' : ''}" style="width:${balPct}%"></div></div>
                 </div>
                 <div class="acc-metric-col">
                   <div class="acc-metric-head">
-                    <span class="acc-metric-label">运行中实例</span>
+                    <span class="acc-metric-label">Active Runtimes</span>
                     <span class="acc-metric-val ${rtCls}">${escapeHtml(rtDisplay)}</span>
                   </div>
                   <div class="acc-bar-track"><div class="acc-bar-fill ${rtBarCls}" style="width:${rtBarPct}%"></div></div>
@@ -2441,26 +2441,26 @@
         el.accountsCountTag.textContent = String(list.length);
         el.addAccountBtn.disabled = state.loginState === 'pending';
         if (!list.length) {
-          el.accountsManageList.innerHTML = '<div class="muted" style="font-size:11px;">暂未连接 Google 账号。</div>';
+          el.accountsManageList.innerHTML = '<div class="muted" style="font-size:11px;">No Google accounts connected yet.</div>';
           return;
         }
         el.accountsManageList.innerHTML = list
           .map((acc) => {
-            const bal = acc.balance != null ? `${acc.balance.toFixed(2)} CU` : (acc.authenticated ? '余额待同步' : '需重新授权');
-            const oauthTag = acc.has_custom_oauth ? '独立 OAuth' : '默认 OAuth';
-            const meta = [acc.email || acc.id, acc.tier || '', bal, oauthTag, acc.active_runtimes > 0 ? `${acc.active_runtimes} 台运行中` : ''].filter(Boolean).join(' · ');
+            const bal = acc.balance != null ? `${acc.balance.toFixed(2)} CU` : (acc.authenticated ? 'Syncing CU' : 'Re-auth needed');
+            const oauthTag = acc.has_custom_oauth ? 'Custom OAuth' : 'Default OAuth';
+            const meta = [acc.email || acc.id, acc.tier || '', bal, oauthTag, acc.active_runtimes > 0 ? `${acc.active_runtimes} active` : ''].filter(Boolean).join(' · ');
             return `<div class="account-manage-row">
               <div class="account-manage-meta">
                 <div class="account-manage-title">
                   <span>${escapeHtml(acc.label || acc.email)}</span>
-                  ${acc.active ? '<span class="acc-current-tag">当前使用</span>' : ''}
+                  ${acc.active ? '<span class="acc-current-tag">Active</span>' : ''}
                 </div>
                 <div class="account-manage-sub">${escapeHtml(meta)}</div>
               </div>
               <div class="row-actions">
-                ${!acc.active ? `<button type="button" class="btn btn-sm" data-acc-switch="${escapeHtml(acc.id)}">切换</button>` : ''}
-                <button type="button" class="btn btn-sm" data-acc-oauth="${escapeHtml(acc.id)}" ${state.loginState === 'pending' ? 'disabled' : ''}>OAuth / 重登</button>
-                <button type="button" class="btn btn-sm btn-danger" data-acc-remove="${escapeHtml(acc.id)}">移除</button>
+                ${!acc.active ? `<button type="button" class="btn btn-sm" data-acc-switch="${escapeHtml(acc.id)}">Switch</button>` : ''}
+                <button type="button" class="btn btn-sm" data-acc-oauth="${escapeHtml(acc.id)}" ${state.loginState === 'pending' ? 'disabled' : ''}>OAuth / Re-auth</button>
+                <button type="button" class="btn btn-sm btn-danger" data-acc-remove="${escapeHtml(acc.id)}">Remove</button>
               </div>
             </div>`;
           })
@@ -2475,13 +2475,13 @@
 
         if (!hasAccounts && !state.authenticated && state.connected && !state.addAccountOpen) {
           el.guestDesc.textContent = state.hasClientId
-            ? '默认 OAuth 凭证已就绪，登录 Google 账号或导入独立 client_secret.json 即可连接 Colab。'
-            : '尚未配置 OAuth 凭证，点击下方按钮导入桌面端 client_secret.json 并登录。';
+            ? 'Default OAuth credential ready. Sign in with Google or import a custom client_secret.json to connect Colab.'
+            : 'No OAuth credential configured yet. Click below to import your Desktop client_secret.json and sign in.';
           el.loginBtn.hidden = !state.hasClientId;
           el.loginBtn.disabled = !state.hasClientId || state.loginState === 'pending';
-          el.loginBtn.textContent = state.loginState === 'pending' ? '等待浏览器授权...' : '使用默认 OAuth 登录';
+          el.loginBtn.textContent = state.loginState === 'pending' ? 'Waiting for browser auth...' : 'Sign In with Default OAuth';
           el.guestConfigBtn.hidden = false;
-          el.guestConfigBtn.textContent = state.hasClientId ? '使用独立 client_secret.json 添加账号' : '导入 client_secret.json 并登录';
+          el.guestConfigBtn.textContent = state.hasClientId ? 'Add Account with Custom client_secret.json' : 'Import client_secret.json & Sign In';
           el.authUrlRow.hidden = !(state.loginState === 'pending' && state.authUrl);
         }
 
@@ -2502,10 +2502,10 @@
           el.keepAliveSwitch.disabled = state.keepAliveBusy;
           el.keepAliveSwitch.setAttribute('aria-checked', state.keepAliveEnabled ? 'true' : 'false');
           el.keepAliveDesc.textContent = state.keepAliveBusy
-            ? '切换中...'
+            ? 'Switching...'
             : state.keepAliveEnabled
-              ? (accCount > 1 ? `跨 ${accCount} 账号每 4m 错峰保活` : '每 4m 后台心跳')
-              : '已暂停自动保活';
+              ? (accCount > 1 ? `Staggered 4m keep-alive across ${accCount} accounts` : 'Heartbeat every 4m')
+              : 'Auto keep-alive paused';
         }
 
         if (showEmbed) {
@@ -2516,42 +2516,42 @@
           el.overviewEmbedDesc.classList.toggle('warn', emb.mode === 'pending_restart');
 
           if (state.overviewEmbedBusy) {
-            el.overviewEmbedDesc.textContent = '配置中...';
+            el.overviewEmbedDesc.textContent = 'Configuring...';
           } else if (emb.mode === 'active') {
-            el.overviewEmbedDesc.textContent = '已挂载右侧概览';
-            el.overviewEmbedSwitch.title = '右侧「概览」已启用嵌入；点击关闭（仅清理本插件修改过的快捷方式，不影响外部配置）';
+            el.overviewEmbedDesc.textContent = 'Mounted in Overview';
+            el.overviewEmbedSwitch.title = 'Overview embed is active. Click to disable (external flags stay untouched).';
           } else if (emb.mode === 'pending_restart') {
-            el.overviewEmbedDesc.textContent = '待重启客户端';
-            el.overviewEmbedSwitch.title = '已写入 --remote-debugging-port=0，重启 Antigravity 后生效；点击可撤销';
+            el.overviewEmbedDesc.textContent = 'Restart required';
+            el.overviewEmbedSwitch.title = 'Added --remote-debugging-port=0. Restart Antigravity to activate, or click to undo.';
           } else {
-            el.overviewEmbedDesc.textContent = '一键写入启动参数';
-            el.overviewEmbedSwitch.title = '一键为 Antigravity 快捷方式添加调试参数并开启右侧「概览」嵌入（不依赖 powertools）';
+            el.overviewEmbedDesc.textContent = 'Enable in Overview';
+            el.overviewEmbedSwitch.title = 'Enable Overview embedding (requires --remote-debugging-port=0)';
           }
         }
 
         const hint =
           state.overviewEmbedMessage ||
           (emb?.mode === 'pending_restart'
-            ? `已为 ${emb.patchedCount || 1} 个 Antigravity 快捷方式添加调试参数，重启客户端后右侧「概览」即自动显示（期间可直接使用本窗口）。`
+            ? `Added debug flag to ${emb.patchedCount || 1} shortcut(s). Restart Antigravity to mount in Overview (you can use this panel in the meantime).`
             : '');
         el.overviewEmbedHint.hidden = !hint;
         if (hint) el.overviewEmbedHint.textContent = hint;
 
         const ks = state.keepAliveStats;
         if (!state.keepAliveEnabled) {
-          el.keepAliveStatsText.textContent = '已暂停';
+          el.keepAliveStatsText.textContent = 'Paused';
         } else if (ks?.last_ok_at) {
-          el.keepAliveStatsText.textContent = `最近心跳 ${formatClockTime(ks.last_ok_at)} · 累计 ${ks.runs || 0} 次`;
+          el.keepAliveStatsText.textContent = `Last ping ${formatClockTime(ks.last_ok_at)} · ${ks.runs || 0} total`;
         } else {
-          el.keepAliveStatsText.textContent = '每 4 分钟独立调度';
+          el.keepAliveStatsText.textContent = '4m background scheduler';
         }
 
         if (state.mcpBridge) {
           el.mcpStatusTag.hidden = false;
           el.mcpStatusTag.className = `count-tag${state.mcpBridge.ready ? ' ok' : ''}`;
           el.mcpStatusTag.textContent = state.mcpBridge.ready
-            ? `MCP 已注入 · ${state.mcpBridge.toolsCount || 8} 工具`
-            : 'MCP 待就绪';
+            ? `MCP Active · ${state.mcpBridge.toolsCount || 8} tools`
+            : 'MCP Pending';
         } else {
           el.mcpStatusTag.hidden = true;
         }
@@ -2578,27 +2578,27 @@
         const mode = p?.effective_mode || 'direct';
 
         if (mode === 'powertools') {
-          el.proxyModeTag.textContent = 'Powertools 托管';
+          el.proxyModeTag.textContent = 'Powertools Proxy';
           el.proxyModeTag.className = 'count-tag ok';
         } else if (mode === 'env') {
-          el.proxyModeTag.textContent = '外部免 TUN 托管';
+          el.proxyModeTag.textContent = 'External Proxy';
           el.proxyModeTag.className = 'count-tag ok';
         } else if (mode === 'self') {
-          el.proxyModeTag.textContent = '独立代理';
+          el.proxyModeTag.textContent = 'Standalone Proxy';
           el.proxyModeTag.className = 'count-tag ok';
         } else if (mode === 'system') {
-          el.proxyModeTag.textContent = '系统代理回退';
+          el.proxyModeTag.textContent = 'System Proxy';
           el.proxyModeTag.className = 'count-tag warn';
         } else {
-          el.proxyModeTag.textContent = '直连';
+          el.proxyModeTag.textContent = 'Direct';
           el.proxyModeTag.className = 'count-tag';
         }
 
         if (backedOff) {
-          const srcLabel = p.backoff_source === 'powertools' ? 'Agy Powertools' : '其他插件或进程环境变量';
+          const srcLabel = p.backoff_source === 'powertools' ? 'Agy Powertools' : 'another plugin or env';
           const addr = p.external_display_url || p.effective_display_url || '';
           el.proxyBackoffBanner.hidden = false;
-          el.proxyBackoffBanner.textContent = `智能退让中：检测到 ${srcLabel} 已开启免 TUN${addr ? `（${addr}）` : ''}，Colab 面板已自动复用该代理，不会重复开启独立代理。`;
+          el.proxyBackoffBanner.textContent = `Smart deferral: detected active proxy from ${srcLabel}${addr ? ` (${addr})` : ''}. Reusing it automatically.`;
         } else {
           el.proxyBackoffBanner.hidden = true;
           el.proxyBackoffBanner.textContent = '';
@@ -2609,23 +2609,23 @@
         el.proxyEnabledSwitch.setAttribute('aria-checked', effectiveSwitchOn ? 'true' : 'false');
         el.proxyEnabledDesc.classList.toggle('warn', backedOff);
         if (backedOff) {
-          el.proxyEnabledDesc.textContent = '已由外部免 TUN 接管，本开关自动退让';
+          el.proxyEnabledDesc.textContent = 'Deferred to external no-TUN proxy';
         } else if (effectiveSwitchOn) {
-          el.proxyEnabledDesc.textContent = '已开启，所有 Colab 请求与 WebSocket 保活将走独立代理';
+          el.proxyEnabledDesc.textContent = 'On: all Colab API & WebSocket traffic uses standalone proxy';
         } else if (mode === 'system' && p?.effective_display_url) {
-          el.proxyEnabledDesc.textContent = `未开启（当前自动回退系统代理 ${p.effective_display_url}）`;
+          el.proxyEnabledDesc.textContent = `Off (falling back to system proxy ${p.effective_display_url})`;
         } else {
-          el.proxyEnabledDesc.textContent = '未开启（自动回退系统代理，不可用再直连）';
+          el.proxyEnabledDesc.textContent = 'Off (falls back to system proxy or direct)';
         }
 
         el.proxyUrlInput.disabled = backedOff || state.proxySaving;
         el.proxyBypassInput.disabled = backedOff || state.proxySaving;
         el.detectProxyBtn.disabled = backedOff || state.proxyDetecting || state.proxySaving;
-        el.detectProxyBtn.textContent = state.proxyDetecting ? '检测中…' : '自动检测';
+        el.detectProxyBtn.textContent = state.proxyDetecting ? 'Detecting...' : 'Auto Detect';
         el.testProxyBtn.disabled = state.proxyTesting || state.proxySaving;
-        el.testProxyBtn.textContent = state.proxyTesting ? '测试中…' : '测试连通';
+        el.testProxyBtn.textContent = state.proxyTesting ? 'Testing...' : 'Test Connection';
         el.saveProxyBtn.disabled = backedOff || state.proxySaving;
-        el.saveProxyBtn.textContent = state.proxySaving ? '保存中…' : '保存代理';
+        el.saveProxyBtn.textContent = state.proxySaving ? 'Saving...' : 'Save Proxy';
 
         const cands = !backedOff && Array.isArray(state.proxyCandidates) ? state.proxyCandidates : [];
         if (cands.length > 0) {
@@ -2633,10 +2633,10 @@
           el.proxyCandidatesBox.hidden = false;
           el.proxyCandidatesBox.innerHTML = cands
             .map((c) => {
-              const tag = c.verified ? `${c.latencyMs}ms` : c.needsAuth ? '需认证' : '';
+              const tag = c.verified ? `${c.latencyMs}ms` : c.needsAuth ? 'Auth' : '';
               const label = tag ? `${c.url} (${tag})` : c.url;
               const active = curVal === c.url ? ' active' : '';
-              return `<button type="button" class="proxy-cand-btn${active}" data-proxy-cand="${escapeHtml(c.url)}" title="点击填入该代理地址">${escapeHtml(label)}</button>`;
+              return `<button type="button" class="proxy-cand-btn${active}" data-proxy-cand="${escapeHtml(c.url)}" title="Click to use this proxy URL">${escapeHtml(label)}</button>`;
             })
             .join('');
         } else {
@@ -2659,9 +2659,9 @@
         el.settingsView.hidden = !state.showSettings;
         if (!state.showSettings) return;
         renderAccountsManage();
-        el.oauthCredLabel.textContent = `默认全局 OAuth 凭证（${state.hasClientId ? state.clientIdPreview : '未配置'}）`;
+        el.oauthCredLabel.textContent = `Default Global OAuth (${state.hasClientId ? state.clientIdPreview : 'Not Configured'})`;
         el.logoutBtn.hidden = !state.authenticated;
-        el.logoutBtn.textContent = state.activeAccount?.label ? `退出 ${state.activeAccount.label}` : '退出登录';
+        el.logoutBtn.textContent = state.activeAccount?.label ? `Sign Out ${state.activeAccount.label}` : 'Sign Out';
         el.settingsErrorBanner.hidden = !state.settingsError;
         if (state.settingsError) el.settingsErrorBanner.textContent = state.settingsError;
         if (document.activeElement !== el.projectIdInput && lastProjectIdSynced !== state.quotaProjectId) {
@@ -2696,17 +2696,17 @@
         const displayList = getDisplayRuntimes();
         const count = displayList.length;
         const multiAcc = Array.isArray(state.accounts) && state.accounts.length > 1;
-        el.rtCountPill.textContent = `${count} 台`;
+        el.rtCountPill.textContent = `${count}`;
         el.rtCountPill.className = `count-tag${count > 0 ? ' ok' : ''}`;
         el.rtAccountTag.hidden = !multiAcc;
-        if (multiAcc) el.rtAccountTag.textContent = '全部账号';
+        if (multiAcc) el.rtAccountTag.textContent = 'All Accounts';
         el.rtOtherSummary.hidden = true;
 
         if (count === 0) {
           const emptyHtml = `
             <div class="surface empty-state">
-              <span class="empty-title">${multiAcc ? '全部账号暂无运行中实例' : '暂无运行中实例'}</span>
-              <span class="empty-sub">在下方选规格即可排队</span>
+              <span class="empty-title">${multiAcc ? 'No active runtimes across accounts' : 'No active runtimes'}</span>
+              <span class="empty-sub">Pick a spec below to queue a runtime</span>
             </div>
           `;
           if (emptyHtml !== lastRuntimesSig) {
@@ -2769,9 +2769,9 @@
           const meters = [];
           if (memPct != null) {
             const diskTip =
-              diskTotal > 0 ? ` | 磁盘: ${formatGiB(diskUsed, 1)} / ${formatGiB(diskTotal, 0)} GB (${diskPct}%)` : '';
+              diskTotal > 0 ? ` | Disk: ${formatGiB(diskUsed, 1)} / ${formatGiB(diskTotal, 0)} GB (${diskPct}%)` : '';
             meters.push(`
-              <div class="meter" data-tone="${toneForPct(memPct)}" title="系统内存 (RAM): ${formatGiB(memUsed, 2)} / ${formatGiB(memTotal, 1)} GB (${memPct}%)${escapeHtml(diskTip)}">
+              <div class="meter" data-tone="${toneForPct(memPct)}" title="System RAM: ${formatGiB(memUsed, 2)} / ${formatGiB(memTotal, 1)} GB (${memPct}%)${escapeHtml(diskTip)}">
                 <div class="meter-top">
                   <span class="meter-label">RAM</span>
                   <span class="meter-val">${escapeHtml(formatGiB(memUsed, 1))}/${escapeHtml(formatGiB(memTotal, 0))}G</span>
@@ -2785,7 +2785,7 @@
             const utilLabel = gpuUtilPct != null ? ` · ${gpuUtilPct}%` : '';
             const barPct = Math.max(vramPct, gpuUtilPct || 0);
             meters.push(`
-              <div class="meter" data-tone="${toneForPct(barPct)}" title="${escapeHtml(gpuName)} 显存: ${formatGiB(vramUsed, 2)} / ${formatGiB(vramTotal, 1)} GB (${vramPct}%) | 算力负载: ${gpuUtilPct ?? 0}%">
+              <div class="meter" data-tone="${toneForPct(barPct)}" title="${escapeHtml(gpuName)} VRAM: ${formatGiB(vramUsed, 2)} / ${formatGiB(vramTotal, 1)} GB (${vramPct}%) | Util: ${gpuUtilPct ?? 0}%">
                 <div class="meter-top">
                   <span class="meter-label">GPU${escapeHtml(utilLabel)}</span>
                   <span class="meter-val">${escapeHtml(formatGiB(vramUsed, 1))}/${escapeHtml(formatGiB(vramTotal, 1))}G</span>
@@ -2795,7 +2795,7 @@
             `);
           } else if (diskPct != null) {
             meters.push(`
-              <div class="meter" data-tone="${toneForPct(diskPct)}" title="磁盘占用: ${formatGiB(diskUsed, 2)} / ${formatGiB(diskTotal, 1)} GB (${diskPct}%)">
+              <div class="meter" data-tone="${toneForPct(diskPct)}" title="Disk Usage: ${formatGiB(diskUsed, 2)} / ${formatGiB(diskTotal, 1)} GB (${diskPct}%)">
                 <div class="meter-top">
                   <span class="meter-label">Disk</span>
                   <span class="meter-val">${escapeHtml(formatGiB(diskUsed, 1))}/${escapeHtml(formatGiB(diskTotal, 0))}G</span>
@@ -2814,55 +2814,55 @@
           if (upMs != null) {
             const startClock = formatClockTime(jst.started);
             const lifeTip =
-              lifeReleaseMs != null ? `，上限剩余约 ${formatDurationShort(lifeReleaseMs)} (最长 ${maxLifeHours}h)` : '';
+              lifeReleaseMs != null ? `, ~${formatDurationShort(lifeReleaseMs)} left (max ${maxLifeHours}h)` : '';
             timeBadges.push(
-              `<span title="启动于 ${escapeHtml(startClock)}${escapeHtml(lifeTip)}">运行 ${escapeHtml(formatDurationShort(upMs))}</span>`
+              `<span title="Started ${escapeHtml(startClock)}${escapeHtml(lifeTip)}">Up ${escapeHtml(formatDurationShort(upMs))}</span>`
             );
           }
           if (usedCu != null) {
             const cuStr = usedCu < 10 ? usedCu.toFixed(2) : usedCu.toFixed(1);
             const usdStr = usedUsd < 0.01 && usedUsd > 0 ? '<$0.01' : `$${usedUsd.toFixed(2)}`;
             timeBadges.push(
-              `<span style="color:var(--ag-fg);font-weight:500;" title="参考消耗速率: ~${rate.cuPerHour.toFixed(2)} CU/h ($${rate.usdPerHour.toFixed(2)}/h)">~${escapeHtml(cuStr)} CU (${escapeHtml(usdStr)})</span>`
+              `<span style="color:var(--ag-fg);font-weight:500;" title="Est. burn rate: ~${rate.cuPerHour.toFixed(2)} CU/h ($${rate.usdPerHour.toFixed(2)}/h)">~${escapeHtml(cuStr)} CU (${escapeHtml(usdStr)})</span>`
             );
           } else {
             timeBadges.push(
-              `<span title="参考消耗速率">~${rate.cuPerHour.toFixed(2)} CU/h ($${rate.usdPerHour.toFixed(2)}/h)</span>`
+              `<span title="Est. burn rate">~${rate.cuPerHour.toFixed(2)} CU/h ($${rate.usdPerHour.toFixed(2)}/h)</span>`
             );
           }
           if (idleReleaseMs != null) {
             const actClock = formatClockTime(jst.last_activity);
             const idleStyle = idleWarn ? 'color:var(--ag-amber-text);font-weight:500;' : '';
             timeBadges.push(
-              `<span style="${idleStyle}" title="最后活跃 ${escapeHtml(actClock)}（已空闲 ${escapeHtml(formatDurationShort(idleMs))}，约 90m 自动释放）">闲置 ~${escapeHtml(formatDurationShort(idleReleaseMs))}</span>`
+              `<span style="${idleStyle}" title="Last active ${escapeHtml(actClock)} (idle ${escapeHtml(formatDurationShort(idleMs))}, ~90m timeout)">Idle ~${escapeHtml(formatDurationShort(idleReleaseMs))}</span>`
             );
           } else if (Number.isFinite(expireMs) && expireMs > now) {
             timeBadges.push(
-              `<span title="连接 Token 刷新时间 ${escapeHtml(formatClockTime(conn.expireTime))}">凭证 ${escapeHtml(formatDurationShort(expireMs - now))}</span>`
+              `<span title="Proxy token refreshes at ${escapeHtml(formatClockTime(conn.expireTime))}">Token ${escapeHtml(formatDurationShort(expireMs - now))}</span>`
             );
           }
           if (jst.started) {
             const kStyle = kernels > 0 ? 'color:var(--ag-green-text);' : '';
             timeBadges.push(
-              `<span style="${kStyle}" title="Jupyter 活跃内核数: ${kernels}，连接数: ${conns}">内核 ${kernels}</span>`
+              `<span style="${kStyle}" title="Active Jupyter kernels: ${kernels}, connections: ${conns}">Kernels ${kernels}</span>`
             );
           }
 
           return `
             <div class="surface rt-card">
               <div class="row">
-                <div class="row-left" title="所属账号: ${escapeHtml(ownerEmail || ownerLabel)} | 实例 ID: ${escapeHtml(shortId || rt.name || '-')} | 费率: ~${rate.cuPerHour.toFixed(2)} CU/h">
+                <div class="row-left" title="Account: ${escapeHtml(ownerEmail || ownerLabel)} | Runtime: ${escapeHtml(shortId || rt.name || '-')} | Rate: ~${rate.cuPerHour.toFixed(2)} CU/h">
                   <span class="status-dot online"></span>
                   <span class="rt-name">${escapeHtml(accel)}</span>
                   <span class="rt-chip">${escapeHtml(shape)}</span>
-                  ${ownerLabel ? `<span class="rt-acc-chip${ownerActive ? ' active' : ''}" title="所属账号: ${escapeHtml(ownerEmail || ownerLabel)}">${escapeHtml(ownerLabel)}</span>` : ''}
-                  ${region ? `<span class="rt-chip" title="机房区域: ${escapeHtml(region.code)}">${escapeHtml(region.label)}</span>` : ''}
+                  ${ownerLabel ? `<span class="rt-acc-chip${ownerActive ? ' active' : ''}" title="Account: ${escapeHtml(ownerEmail || ownerLabel)}">${escapeHtml(ownerLabel)}</span>` : ''}
+                  ${region ? `<span class="rt-chip" title="Region: ${escapeHtml(region.code)}">${escapeHtml(region.label)}</span>` : ''}
                   <span class="rt-chip">${rate.cuPerHour.toFixed(1)} CU/h</span>
                 </div>
                 <div class="row-actions">
-                  <button type="button" class="btn btn-sm" data-action="keepalive-now" data-account-id="${escapeHtml(ownerId)}" title="立即对该实例所属账号执行保活心跳并重置闲置倒计时">续期</button>
-                  <button type="button" class="btn btn-sm btn-ghost" data-action="copy-rt" data-idx="${idx}" title="复制实例信息摘要">复制</button>
-                  <button type="button" class="btn btn-sm btn-danger" data-action="delete-rt" data-idx="${idx}" data-account-id="${escapeHtml(ownerId)}">释放</button>
+                  <button type="button" class="btn btn-sm" data-action="keepalive-now" data-account-id="${escapeHtml(ownerId)}" title="Send keep-alive heartbeat now to reset idle timeout">Ping</button>
+                  <button type="button" class="btn btn-sm btn-ghost" data-action="copy-rt" data-idx="${idx}" title="Copy runtime details">Copy</button>
+                  <button type="button" class="btn btn-sm btn-danger" data-action="delete-rt" data-idx="${idx}" data-account-id="${escapeHtml(ownerId)}">Release</button>
                 </div>
               </div>
               ${meters.length ? `<div class="meter-grid">${meters.join('')}</div>` : ''}
@@ -2902,10 +2902,10 @@
                   const priceTag = `~${rate.cuPerHour.toFixed(1)} CU/h ($${rate.usdPerHour.toFixed(2)}/h)`;
                   const disabled = !s.eligible ? 'disabled' : '';
                   const selected = k === state.selectedSpecKey ? 'selected' : '';
-                  return `<option value="${escapeHtml(k)}" ${selected} ${disabled}>${escapeHtml(accel)} (${escapeHtml(shape)}) · ${escapeHtml(priceTag)}${!s.eligible ? ' [无权限]' : ''}</option>`;
+                  return `<option value="${escapeHtml(k)}" ${selected} ${disabled}>${escapeHtml(accel)} (${escapeHtml(shape)}) · ${escapeHtml(priceTag)}${!s.eligible ? ' [Ineligible]' : ''}</option>`;
                 })
                 .join('')
-            : '<option value="">默认规格 (GPU / CPU)</option>';
+            : '<option value="">Default Spec (GPU / CPU)</option>';
         }
 
         const q = state.queue || {};
@@ -2915,7 +2915,7 @@
           : (state.activeAccount?.label || state.activeAccount?.email || '');
         el.queueAccountTag.hidden = !(queueTargetLabel && (multiAcc || q.running));
         if (queueTargetLabel && (multiAcc || q.running)) {
-          el.queueAccountTag.textContent = q.running ? `正在为 ${queueTargetLabel} 排队` : `目标: ${queueTargetLabel}`;
+          el.queueAccountTag.textContent = q.running ? `Queueing for ${queueTargetLabel}` : `Target: ${queueTargetLabel}`;
           el.queueAccountTag.className = `count-tag${q.running ? ' warn' : ''}`;
         }
         el.specSelect.disabled = Boolean(q.running);
@@ -2924,10 +2924,10 @@
           el.intervalInput.value = String(state.intervalSec);
         }
         if (q.running) {
-          el.queueActionBtn.textContent = '停止排队';
+          el.queueActionBtn.textContent = 'Stop Queue';
           el.queueActionBtn.className = 'btn btn-danger queue-cta';
         } else {
-          el.queueActionBtn.textContent = '开始抢算力';
+          el.queueActionBtn.textContent = 'Start Queue';
           el.queueActionBtn.className = 'btn btn-primary queue-cta';
         }
       }
@@ -2936,13 +2936,13 @@
         if (!state.authenticated) return;
         const q = state.queue || {};
         if (q.running) {
-          el.queueBadgePill.textContent = `排队 #${q.attempts || 1}`;
+          el.queueBadgePill.textContent = `Queue #${q.attempts || 1}`;
           el.queueBadgePill.className = 'count-tag warn';
         } else if (q.acquired_runtime) {
-          el.queueBadgePill.textContent = '已抢到';
+          el.queueBadgePill.textContent = 'Allocated';
           el.queueBadgePill.className = 'count-tag ok';
         } else {
-          el.queueBadgePill.textContent = '空闲';
+          el.queueBadgePill.textContent = 'Idle';
           el.queueBadgePill.className = 'count-tag';
         }
 
@@ -2951,7 +2951,7 @@
         el.queueStatusBox.hidden = !hasStatus;
         if (!hasStatus) return;
 
-        el.queueStatusText.textContent = q.status_text || '空闲';
+        el.queueStatusText.textContent = q.status_text || 'Idle';
         el.queueAttemptsText.textContent = `#${q.attempts || 0}`;
 
         if (logs.length) {
@@ -2959,8 +2959,8 @@
           el.queueLogsBox.innerHTML = logs
             .map((entry) => {
               const msg = String(entry.message || '')
-                .replace(/SHAPE_STANDARD/g, '标准')
-                .replace(/SHAPE_HIGHMEM/g, '高内存');
+                .replace(/SHAPE_STANDARD/g, 'Standard')
+                .replace(/SHAPE_HIGHMEM/g, 'High-RAM');
               return `<div class="log-line" data-level="${escapeHtml(entry.level || 'info')}">[${escapeHtml(entry.time || '')}] ${escapeHtml(msg)}</div>`;
             })
             .join('');
@@ -2971,7 +2971,7 @@
 
       function renderUpdateCard(res = state.latestUpdate, checkedAt = 0) {
         el.checkUpdateBtn.disabled = state.checkingUpdate || state.installingUpdate;
-        el.checkUpdateBtn.textContent = state.checkingUpdate ? '检测中…' : '检测更新';
+        el.checkUpdateBtn.textContent = state.checkingUpdate ? 'Checking...' : 'Check Updates';
 
         const href = state.latestReleaseUrl || state.releasesUrl;
         if (/^https:\/\//i.test(href)) {
@@ -2985,7 +2985,7 @@
           el.updateNotes.hidden = true;
           if (state.version) {
             el.updateFeedback.className = 'update-feedback';
-            el.updateFeedback.textContent = `当前版本 v${state.version}，点击「检测更新」获取最新 Release。`;
+            el.updateFeedback.textContent = `Current version v${state.version}. Click "Check Updates" for latest release.`;
           }
           return;
         }
@@ -2996,14 +2996,14 @@
           el.releaseLink.setAttribute('data-external-url', res.releaseUrl);
         }
 
-        const timeSuffix = checkedAt ? ` · 上次检查 ${formatCheckTime(checkedAt)}` : '';
+        const timeSuffix = checkedAt ? ` · Checked ${formatCheckTime(checkedAt)}` : '';
 
         if (res.ok === false || res.status === 'error' || res.status === 'rate-limited') {
           el.updateStatusTag.hidden = true;
           el.installUpdateBtn.hidden = true;
           el.updateNotes.hidden = true;
           el.updateFeedback.className = 'update-feedback error';
-          el.updateFeedback.textContent = res.error || '检查更新失败，请稍后重试。';
+          el.updateFeedback.textContent = res.error || 'Update check failed. Try again later.';
           return;
         }
 
@@ -3012,13 +3012,13 @@
           el.updateStatusTag.className = 'count-tag ok';
           el.updateStatusTag.textContent = `v${res.latestVersion}`;
           el.updateFeedback.className = 'update-feedback available';
-          el.updateFeedback.textContent = `发现新版本 v${res.latestVersion}（当前 v${res.currentVersion || state.version}），支持一键热更新。`;
+          el.updateFeedback.textContent = `Update available: v${res.latestVersion} (current v${res.currentVersion || state.version}). One-click hot update ready.`;
           if (res.canInstall) {
             el.installUpdateBtn.hidden = false;
             el.installUpdateBtn.disabled = state.installingUpdate || state.checkingUpdate;
             el.installUpdateBtn.textContent = state.installingUpdate
-              ? '热更新中…'
-              : `热更新 v${res.latestVersion}`;
+              ? 'Updating...'
+              : `Update to v${res.latestVersion}`;
           } else {
             el.installUpdateBtn.hidden = true;
           }
@@ -3033,13 +3033,13 @@
           el.installUpdateBtn.hidden = true;
           el.updateNotes.hidden = true;
           el.updateFeedback.className = 'update-feedback';
-          el.updateFeedback.textContent = `暂未检测到正式 Release 版本${timeSuffix}`;
+          el.updateFeedback.textContent = `No official release found${timeSuffix}`;
         } else {
           el.updateStatusTag.hidden = true;
           el.installUpdateBtn.hidden = true;
           el.updateNotes.hidden = true;
           el.updateFeedback.className = 'update-feedback';
-          el.updateFeedback.textContent = `已是最新版本 v${res.currentVersion || state.version}${timeSuffix}`;
+          el.updateFeedback.textContent = `Up to date: v${res.currentVersion || state.version}${timeSuffix}`;
         }
       }
 
@@ -3129,7 +3129,7 @@
             state.wasQueueRunning = false;
             playBeep();
             const label = snap.queue.target.accelerator === 'NONE' ? 'CPU' : snap.queue.target.accelerator;
-            showToast(`已抢到 ${label}!`);
+            showToast(`Allocated ${label}!`);
           } else {
             state.wasQueueRunning = false;
           }
@@ -3204,7 +3204,7 @@
               state.loading = false;
               if (ov.ok) {
                 applyOverviewPayload(ov);
-                if (manual && !silent && !state.error) showToast('已同步');
+                if (manual && !silent && !state.error) showToast('Synced');
               } else if (ov.error) {
                 state.error = ov.error;
               }
@@ -3254,7 +3254,7 @@
               state.wasQueueRunning = false;
               playBeep();
               const label = q.target.accelerator === 'NONE' ? 'CPU' : q.target.accelerator;
-              showToast(`已抢到 ${label}!`);
+              showToast(`Allocated ${label}!`);
               void syncPulse();
             } else {
               state.wasQueueRunning = false;
@@ -3276,7 +3276,7 @@
         renderSettings();
         try {
           const res = await callApi('/api/auth/login', opts);
-          if (res.ok === false) throw new Error(res.error || '登录失败');
+          if (res.ok === false) throw new Error(res.error || 'Sign-in failed');
           if (res.auth_url) state.authUrl = res.auth_url;
           renderTopbar();
           renderHeroAndSwitches();
@@ -3298,7 +3298,7 @@
         renderUpdateCard();
         if (manual) {
           el.updateFeedback.className = 'update-feedback';
-          el.updateFeedback.textContent = '正在连接 GitHub 检查最新版本…';
+          el.updateFeedback.textContent = 'Checking GitHub for latest release...';
         }
         try {
           const res = await callApi('/api/update/check', { manual: Boolean(manual) });
@@ -3306,7 +3306,7 @@
           renderTopbar();
           renderUpdateCard(res, res.checkedAt || Date.now());
         } catch (err) {
-          const errRes = { ok: false, status: 'error', error: err.message || '检查更新失败' };
+          const errRes = { ok: false, status: 'error', error: err.message || 'Update check failed' };
           state.latestUpdate = errRes;
           renderUpdateCard(errRes);
         } finally {
@@ -3320,14 +3320,14 @@
         state.installingUpdate = true;
         renderUpdateCard();
         el.updateFeedback.className = 'update-feedback';
-        el.updateFeedback.textContent = '正在下载 Release 压缩包并替换插件文件，请稍候…';
+        el.updateFeedback.textContent = 'Downloading release archive and updating plugin files...';
         try {
           const res = await callApi('/api/update/install');
-          if (!res.ok) throw new Error(res.error || '自动更新失败');
+          if (!res.ok) throw new Error(res.error || 'Auto-update failed');
           el.installUpdateBtn.hidden = true;
           el.updateNotes.hidden = true;
           el.updateFeedback.className = 'update-feedback available';
-          el.updateFeedback.textContent = `已更新至 v${res.version}，后台服务正在自动热重载…`;
+          el.updateFeedback.textContent = `Updated to v${res.version}; reloading sidecar...`;
           setTimeout(() => {
             state.installingUpdate = false;
             state.latestUpdate = null;
@@ -3337,7 +3337,7 @@
           return;
         } catch (err) {
           el.updateFeedback.className = 'update-feedback error';
-          el.updateFeedback.textContent = err.message || '自动更新失败，请前往 GitHub Releases 手动更新。';
+          el.updateFeedback.textContent = err.message || 'Auto-update failed. Download manually from GitHub Releases.';
         } finally {
           if (state.installingUpdate) {
             state.installingUpdate = false;
@@ -3392,7 +3392,7 @@
         if (url) {
           el.proxyUrlInput.value = url;
           state.proxyDraftEnabled = true;
-          state.proxyFeedback = { tone: 'info', text: `已填入 ${url}，点击「保存代理」立即生效。` };
+          state.proxyFeedback = { tone: 'info', text: `Filled ${url}. Click "Save Proxy" to apply.` };
           renderProxySettings();
         }
       });
@@ -3400,7 +3400,7 @@
       el.detectProxyBtn.addEventListener('click', async () => {
         if (state.proxy?.backed_off || state.proxyDetecting) return;
         state.proxyDetecting = true;
-        state.proxyFeedback = { tone: 'info', text: '正在探测系统代理与常见本机端口并验证 Colab 连通性…' };
+        state.proxyFeedback = { tone: 'info', text: 'Detecting system proxy and local ports and testing Colab connectivity...' };
         renderProxySettings();
         try {
           const res = await callApi('/api/proxy/detect');
@@ -3418,22 +3418,22 @@
             state.proxyDraftEnabled = true;
             state.proxyFeedback = {
               tone: 'ok',
-              text: `已检测到可用代理 ${res.recommended.url}（${res.recommended.latencyMs}ms），点击「保存代理」立即生效。`,
+              text: `Detected working proxy ${res.recommended.url} (${res.recommended.latencyMs}ms). Click "Save Proxy" to apply.`,
             };
           } else if (cands.length > 0) {
             el.proxyUrlInput.value = cands[0].url;
             state.proxyFeedback = {
               tone: 'warn',
-              text: `发现 ${cands.length} 个候选代理（可能需要用户名密码认证），请在地址中补充凭据后测试。`,
+              text: `Found ${cands.length} candidate proxy/proxies (may require credentials). Add auth and test.`,
             };
           } else {
             state.proxyFeedback = {
               tone: 'warn',
-              text: '未自动检测到可用的本机代理端口，请确认代理软件已启动或手动填写地址。',
+              text: 'No working local proxy detected. Ensure your proxy app is running or enter URL manually.',
             };
           }
         } catch (err) {
-          state.proxyFeedback = { tone: 'err', text: err.message || '自动检测失败' };
+          state.proxyFeedback = { tone: 'err', text: err.message || 'Auto-detect failed' };
         } finally {
           state.proxyDetecting = false;
           renderProxySettings();
@@ -3443,7 +3443,7 @@
       el.testProxyBtn.addEventListener('click', async () => {
         if (state.proxyTesting) return;
         state.proxyTesting = true;
-        state.proxyFeedback = { tone: 'info', text: '正在测试到 colaboratory.googleapis.com:443 的隧道连通性…' };
+        state.proxyFeedback = { tone: 'info', text: 'Testing tunnel connectivity to colaboratory.googleapis.com:443...' };
         renderProxySettings();
         try {
           const inputUrl = state.proxy?.backed_off ? '' : el.proxyUrlInput.value.trim();
@@ -3451,16 +3451,16 @@
           if (res.ok) {
             state.proxyFeedback = {
               tone: 'ok',
-              text: `连通成功：${res.url || '当前代理'} -> ${res.target || 'colaboratory.googleapis.com:443'}（${res.latencyMs || 0}ms）`,
+              text: `Connected: ${res.url || 'active proxy'} -> ${res.target || 'colaboratory.googleapis.com:443'} (${res.latencyMs || 0}ms)`,
             };
           } else {
             state.proxyFeedback = {
               tone: 'err',
-              text: res.error || '代理连通性测试失败',
+              text: res.error || 'Proxy connectivity test failed',
             };
           }
         } catch (err) {
-          state.proxyFeedback = { tone: 'err', text: err.message || '连通性测试失败' };
+          state.proxyFeedback = { tone: 'err', text: err.message || 'Connectivity test failed' };
         } finally {
           state.proxyTesting = false;
           renderProxySettings();
@@ -3478,19 +3478,19 @@
             proxy_url: el.proxyUrlInput.value.trim(),
             proxy_bypass: el.proxyBypassInput.value.trim(),
           });
-          if (res.ok === false) throw new Error(res.error || '保存代理设置失败');
+          if (res.ok === false) throw new Error(res.error || 'Failed to save proxy settings');
           if (res.proxy) state.proxy = res.proxy;
           syncProxyInputsFromState(true);
           state.proxyFeedback = {
             tone: res.backed_off ? 'info' : 'ok',
-            text: res.message || '代理设置已保存',
+            text: res.message || 'Proxy settings saved',
           };
-          showToast(res.backed_off ? '已智能退让' : '代理已保存');
+          showToast(res.backed_off ? 'Deferred to external proxy' : 'Proxy saved');
           if (state.authenticated) {
             void syncAll({ refreshOverview: true, silent: true, manual: true });
           }
         } catch (err) {
-          state.proxyFeedback = { tone: 'err', text: err.message || '保存代理设置失败' };
+          state.proxyFeedback = { tone: 'err', text: err.message || 'Failed to save proxy settings' };
         } finally {
           state.proxySaving = false;
           renderProxySettings();
@@ -3511,11 +3511,11 @@
         state.settingsError = '';
         try {
           const res = await callApi('/api/config/save', { raw_secret_json: rawJson, quota_project_id: projId });
-          if (res.ok === false) throw new Error(res.error || '保存失败');
+          if (res.ok === false) throw new Error(res.error || 'Save failed');
           el.secretJsonInput.value = '';
           state.showSettings = false;
           state.error = '';
-          showToast('配置已保存');
+          showToast('Settings saved');
           await syncAll({ refreshOverview: true });
         } catch (err) {
           state.settingsError = err.message || String(err);
@@ -3528,7 +3528,7 @@
       el.logoutBtn.addEventListener('click', async () => {
         await callApi('/api/auth/logout', { account_id: state.activeAccount?.id || '' });
         state.showSettings = false;
-        showToast('已退出当前账号');
+        showToast('Signed out');
         await syncAll({ refreshOverview: true });
       });
 
@@ -3540,7 +3540,7 @@
         state.loginState = 'idle';
         state.authUrl = '';
         state.addAccountError = '';
-        showToast('已取消授权');
+        showToast('Authorization cancelled');
         renderAll();
       }
 
@@ -3587,9 +3587,9 @@
               el.addAccountProjectInput.value = String(sec.project_id).trim();
             }
           } catch {}
-          showToast(`已载入 ${file.name}`);
+          showToast(`Loaded ${file.name}`);
         } catch (err) {
-          state.addAccountError = err.message || '读取文件失败';
+          state.addAccountError = err.message || 'Failed to read file';
         }
         renderAddAccountDrawer();
       });
@@ -3602,7 +3602,7 @@
         const mode = state.addAccountMode;
 
         if (mode === 'custom' && !rawJson && !target?.has_custom_oauth) {
-          state.addAccountError = '请导入或粘贴该账号的 client_secret.json 全文（若共用同一 GCP 项目请切换到「复用默认 OAuth」）。';
+          state.addAccountError = 'Import or paste this account\'s client_secret.json (or switch to "Use Default OAuth" if sharing a GCP project).';
           renderAddAccountDrawer();
           return;
         }
@@ -3629,7 +3629,7 @@
 
       el.copyPendingAuthUrlBtn.addEventListener('click', () => {
         if (state.authUrl) {
-          navigator.clipboard?.writeText(state.authUrl).then(() => showToast('已复制链接'));
+          navigator.clipboard?.writeText(state.authUrl).then(() => showToast('Link copied'));
         }
       });
 
@@ -3651,11 +3651,11 @@
           if (!newLabel) return;
           try {
             const res = await callApi('/api/accounts/label', { account_id: id, label: newLabel });
-            if (res?.ok === false) throw new Error(res.error || '修改别名失败');
+            if (res?.ok === false) throw new Error(res.error || 'Failed to rename alias');
             state.renamingAccountId = '';
             if (Array.isArray(res.accounts)) state.accounts = res.accounts;
             if (res.active_account !== undefined) state.activeAccount = res.active_account;
-            showToast('已更新别名');
+            showToast('Alias updated');
             renderAll();
           } catch (err) {
             state.error = err.message || String(err);
@@ -3698,9 +3698,9 @@
           const removingActive = id && id === state.activeAccount?.id;
           try {
             const res = await callApi('/api/accounts/remove', { account_id: id });
-            if (res?.ok === false) throw new Error(res.error || '移除失败');
+            if (res?.ok === false) throw new Error(res.error || 'Failed to remove account');
             if (removingActive) clearActiveOverviewState();
-            showToast('已移除账号');
+            showToast('Account removed');
             await syncAll({ refreshOverview: Boolean(removingActive), silent: true });
           } catch (err) {
             state.error = err.message || String(err);
@@ -3757,9 +3757,9 @@
           const removingActive = id && id === state.activeAccount?.id;
           try {
             const res = await callApi('/api/accounts/remove', { account_id: id });
-            if (res?.ok === false) throw new Error(res.error || '移除失败');
+            if (res?.ok === false) throw new Error(res.error || 'Failed to remove account');
             if (removingActive) clearActiveOverviewState();
-            showToast('已移除账号');
+            showToast('Account removed');
             await syncAll({ refreshOverview: Boolean(removingActive), silent: true });
           } catch (err) {
             state.settingsError = err.message || String(err);
@@ -3774,7 +3774,7 @@
 
       el.copyAuthUrlBtn.addEventListener('click', () => {
         if (state.authUrl) {
-          navigator.clipboard?.writeText(state.authUrl).then(() => showToast('已复制链接'));
+          navigator.clipboard?.writeText(state.authUrl).then(() => showToast('Link copied'));
         }
       });
 
@@ -3784,7 +3784,7 @@
         const action = btn.getAttribute('data-action');
         if (action === 'login') void triggerLogin({ login_hint: state.activeAccount?.email || '' });
         else if (action === 'copy-auth-url' && state.authUrl) {
-          navigator.clipboard?.writeText(state.authUrl).then(() => showToast('已复制链接'));
+          navigator.clipboard?.writeText(state.authUrl).then(() => showToast('Link copied'));
         }
       });
 
@@ -3795,12 +3795,12 @@
         renderHeroAndSwitches();
         try {
           const res = await callApi('/api/runtime/keepalive', { enabled: nextEnabled, trigger: nextEnabled });
-          if (res.ok === false) throw new Error(res.error || '设置失败');
+          if (res.ok === false) throw new Error(res.error || 'Update failed');
           state.keepAliveEnabled = Boolean(res.keep_alive_enabled);
           if (res.keep_alive_stats) state.keepAliveStats = res.keep_alive_stats;
           if (res.runtimes) state.runtimes = res.runtimes;
           if (Array.isArray(res.accounts)) state.accounts = res.accounts;
-          showToast(state.keepAliveEnabled ? '已开启保活' : '已关闭保活');
+          showToast(state.keepAliveEnabled ? 'Keep-alive enabled' : 'Keep-alive disabled');
           renderHeroAndSwitches();
           renderRuntimes();
         } catch (err) {
@@ -3821,20 +3821,20 @@
         renderHeroAndSwitches();
         try {
           const res = await callApi('/api/overview-embed/toggle', { enabled: targetEnabled });
-          if (res.ok === false) throw new Error(res.error || '切换失败');
+          if (res.ok === false) throw new Error(res.error || 'Toggle failed');
           state.overviewEmbed = res;
           if (res.mode === 'active') {
             state.overviewEmbedMessage = '';
-            showToast('已开启概览嵌入');
+            showToast('Overview embed enabled');
           } else if (res.mode === 'pending_restart') {
             state.overviewEmbedMessage = res.message || '';
-            showToast('已写入启动参数');
+            showToast('Launch flag updated');
           } else {
             state.overviewEmbedMessage = targetEnabled ? res.message || '' : '';
-            showToast(res.changedCount > 0 ? '已关闭并还原' : '已关闭概览嵌入');
+            showToast(res.changedCount > 0 ? 'Disabled & restored shortcuts' : 'Overview embed disabled');
           }
         } catch (err) {
-          state.overviewEmbedMessage = err.message || '切换概览嵌入失败';
+          state.overviewEmbedMessage = err.message || 'Failed to toggle Overview embed';
         } finally {
           state.overviewEmbedBusy = false;
           renderHeroAndSwitches();
@@ -3854,11 +3854,11 @@
               trigger: true,
               ...(targetAccId ? { account_id: targetAccId } : {}),
             });
-            if (res.ok === false) throw new Error(res.error || '续期失败');
+            if (res.ok === false) throw new Error(res.error || 'Keep-alive ping failed');
             if (res.runtimes && (!targetAccId || targetAccId === state.activeAccount?.id)) state.runtimes = res.runtimes;
             if (Array.isArray(res.all_runtimes)) state.allRuntimes = res.all_runtimes;
             if (Array.isArray(res.accounts)) state.accounts = res.accounts;
-            showToast('已续期保活');
+            showToast('Keep-alive pinged');
             renderHeroAndSwitches();
             renderRuntimes();
           } catch (err) {
@@ -3878,15 +3878,15 @@
             ? `${rt.account_label}${rt.account_email && rt.account_email !== rt.account_label ? ` (${rt.account_email})` : ''}`
             : (rt.account_email || '');
           const summary = [
-            '当前 Google Colab 实例信息：',
-            ownerInfo ? `- 所属账号：${ownerInfo}` : null,
-            `- 实例名：${rt.name || '未知'}`,
-            `- 算力规格：${accel} (${formatShapeLabel(spec.shape)} / ${spec.variant || 'DEFAULT'})`,
-            conn.url ? `- 代理地址：${conn.url}` : null,
+            'Google Colab Runtime Info:',
+            ownerInfo ? `- Account: ${ownerInfo}` : null,
+            `- Runtime: ${rt.name || 'Unknown'}`,
+            `- Spec: ${accel} (${formatShapeLabel(spec.shape)} / ${spec.variant || 'DEFAULT'})`,
+            conn.url ? `- Proxy URL: ${conn.url}` : null,
           ]
             .filter(Boolean)
             .join('\n');
-          navigator.clipboard?.writeText(summary).then(() => showToast('已复制实例信息'));
+          navigator.clipboard?.writeText(summary).then(() => showToast('Runtime info copied'));
         } else if (action === 'delete-rt') {
           const idx = Number(btn.getAttribute('data-idx'));
           const rt = getDisplayRuntimes()[idx];
@@ -3898,8 +3898,8 @@
               name: rt.name,
               ...(targetAccId ? { account_id: targetAccId } : {}),
             });
-            if (res.ok === false) throw new Error(res.error || '释放失败');
-            showToast('已释放实例');
+            if (res.ok === false) throw new Error(res.error || 'Failed to release runtime');
+            showToast('Runtime released');
             await syncAll({ refreshOverview: true });
           } catch (err) {
             state.error = err.message || String(err);
@@ -3951,7 +3951,7 @@
             selected_spec_key: selKey,
             ...(state.activeAccount?.id ? { account_id: state.activeAccount.id } : {}),
           });
-          if (res.ok === false) throw new Error(res.error || '启动排队失败');
+          if (res.ok === false) throw new Error(res.error || 'Failed to start queue');
           state.wasQueueRunning = true;
           await pollQueueStatus({ silent: false });
         } catch (err) {

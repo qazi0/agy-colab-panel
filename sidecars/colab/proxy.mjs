@@ -601,28 +601,28 @@ function probeHttpConnect(parsed, { host, port, targetHost, targetPort, timeoutM
       buffer += chunk.toString('latin1');
       const idx = buffer.indexOf('\r\n');
       if (idx === -1) {
-        if (buffer.length > 4096) finish({ ok: false, reachable: true, tunnelOk: false, error: '代理返回了无效的响应头' });
+        if (buffer.length > 4096) finish({ ok: false, reachable: true, tunnelOk: false, error: 'Proxy returned invalid response headers' });
         return;
       }
       const statusLine = buffer.slice(0, idx).trim();
       const match = statusLine.match(/^HTTP\/\d\.\d\s+(\d{3})(?:\s+(.*))?$/i);
       if (!match) {
-        finish({ ok: false, reachable: true, tunnelOk: false, error: `代理响应异常：${statusLine.slice(0, 64)}` });
+        finish({ ok: false, reachable: true, tunnelOk: false, error: `Unexpected proxy response: ${statusLine.slice(0, 64)}` });
         return;
       }
       const code = Number(match[1]);
       if (code >= 200 && code < 300) {
         finish({ ok: true, reachable: true, tunnelOk: true, statusCode: code });
       } else if (code === 407) {
-        finish({ ok: false, reachable: true, tunnelOk: false, statusCode: code, error: '代理需要身份验证（HTTP 407）' });
+        finish({ ok: false, reachable: true, tunnelOk: false, statusCode: code, error: 'Proxy requires authentication (HTTP 407)' });
       } else {
-        finish({ ok: false, reachable: true, tunnelOk: false, statusCode: code, error: `代理拒绝转发目标地址（HTTP ${code}）` });
+        finish({ ok: false, reachable: true, tunnelOk: false, statusCode: code, error: `Proxy rejected tunnel target (HTTP ${code})` });
       }
     });
 
-    socket.once('timeout', () => finish({ ok: false, reachable: false, tunnelOk: false, error: `代理连接超时（${host}:${port}）` }));
-    socket.once('error', (err) => finish({ ok: false, reachable: false, tunnelOk: false, error: `无法连接代理 ${host}:${port}（${err.code || err.message}）` }));
-    socket.once('end', () => finish({ ok: false, reachable: true, tunnelOk: false, error: '代理提前断开了连接' }));
+    socket.once('timeout', () => finish({ ok: false, reachable: false, tunnelOk: false, error: `Proxy connection timed out (${host}:${port})` }));
+    socket.once('error', (err) => finish({ ok: false, reachable: false, tunnelOk: false, error: `Cannot connect to proxy ${host}:${port} (${err.code || err.message})` }));
+    socket.once('end', () => finish({ ok: false, reachable: true, tunnelOk: false, error: 'Proxy closed connection early' }));
   });
 }
 
@@ -659,7 +659,7 @@ function probeSocks5Connect(parsed, { host, port, targetHost, targetPort, timeou
         const ver = buf[0], method = buf[1];
         buf = buf.subarray(2);
         if (ver !== 0x05) {
-          finish({ ok: false, reachable: true, tunnelOk: false, error: '目标端口不是有效的 SOCKS5 代理' });
+          finish({ ok: false, reachable: true, tunnelOk: false, error: 'Target port is not a valid SOCKS5 proxy' });
           return;
         }
         if (method === 0x00) {
@@ -671,7 +671,7 @@ function probeSocks5Connect(parsed, { host, port, targetHost, targetPort, timeou
           const authBuf = Buffer.concat([Buffer.from([0x01, u.length]), u, Buffer.from([p.length]), p]);
           socket.write(authBuf);
         } else {
-          finish({ ok: false, reachable: true, tunnelOk: false, error: 'SOCKS5 代理需要用户名密码认证或不支持当前认证方式' });
+          finish({ ok: false, reachable: true, tunnelOk: false, error: 'SOCKS5 proxy requires credentials or unsupported auth method' });
           return;
         }
       }
@@ -679,7 +679,7 @@ function probeSocks5Connect(parsed, { host, port, targetHost, targetPort, timeou
         const status = buf[1];
         buf = buf.subarray(2);
         if (status !== 0x00) {
-          finish({ ok: false, reachable: true, tunnelOk: false, error: 'SOCKS5 代理认证失败' });
+          finish({ ok: false, reachable: true, tunnelOk: false, error: 'SOCKS5 proxy authentication failed' });
           return;
         }
         sendConnect();
@@ -687,20 +687,20 @@ function probeSocks5Connect(parsed, { host, port, targetHost, targetPort, timeou
       if (stage === 'connect' && buf.length >= 4) {
         const ver = buf[0], rep = buf[1];
         if (ver !== 0x05) {
-          finish({ ok: false, reachable: true, tunnelOk: false, error: 'SOCKS5 代理返回格式异常' });
+          finish({ ok: false, reachable: true, tunnelOk: false, error: 'Invalid SOCKS5 proxy response' });
           return;
         }
         if (rep === 0x00) {
           finish({ ok: true, reachable: true, tunnelOk: true });
         } else {
-          finish({ ok: false, reachable: true, tunnelOk: false, error: `SOCKS5 转发失败（错误码 0x${rep.toString(16).padStart(2, '0')}）` });
+          finish({ ok: false, reachable: true, tunnelOk: false, error: `SOCKS5 relay failed (code 0x${rep.toString(16).padStart(2, '0')})` });
         }
       }
     });
 
-    socket.once('timeout', () => finish({ ok: false, reachable: false, tunnelOk: false, error: `代理连接超时（${host}:${port}）` }));
-    socket.once('error', (err) => finish({ ok: false, reachable: false, tunnelOk: false, error: `无法连接代理 ${host}:${port}（${err.code || err.message}）` }));
-    socket.once('end', () => finish({ ok: false, reachable: true, tunnelOk: false, error: 'SOCKS5 代理提前断开了连接' }));
+    socket.once('timeout', () => finish({ ok: false, reachable: false, tunnelOk: false, error: `Proxy connection timed out (${host}:${port})` }));
+    socket.once('error', (err) => finish({ ok: false, reachable: false, tunnelOk: false, error: `Cannot connect to proxy ${host}:${port} (${err.code || err.message})` }));
+    socket.once('end', () => finish({ ok: false, reachable: true, tunnelOk: false, error: 'SOCKS5 proxy closed connection early' }));
   });
 }
 
@@ -711,7 +711,7 @@ export async function probeProxyConnectivity(rawUrl, {
 } = {}) {
   const normalized = normalizeProxyUrl(rawUrl);
   if (!normalized) {
-    return { ok: false, reachable: false, tunnelOk: false, error: '代理地址无效，请使用 http://、https:// 或 socks5:// 开头', url: '' };
+    return { ok: false, reachable: false, tunnelOk: false, error: 'Invalid proxy URL; start with http://, https://, or socks5://', url: '' };
   }
   const parsed = new URL(normalized);
   const host = parsed.hostname.replace(/^\[|\]$/g, '');
@@ -727,14 +727,14 @@ export async function probeProxyConnectivity(rawUrl, {
 function openHttpConnectTunnel(parsedProxy, { host, port, targetHost, targetPort, timeoutMs, signal }) {
   return new Promise((resolve, reject) => {
     if (signal?.aborted) {
-      reject(signal.reason || new Error('已取消'));
+      reject(signal.reason || new Error('Cancelled'));
       return;
     }
     let settled = false;
     const socket = parsedProxy.protocol === 'https:'
       ? tls.connect({ host, port, ...tlsServernameOption(host) })
       : net.createConnection({ host, port });
-    const onAbort = () => done(signal.reason || new Error('已取消'));
+    const onAbort = () => done(signal.reason || new Error('Cancelled'));
     const done = (err, sock) => {
       if (settled) return;
       settled = true;
@@ -764,7 +764,7 @@ function openHttpConnectTunnel(parsedProxy, { host, port, targetHost, targetPort
       headerBuf = Buffer.concat([headerBuf, chunk]);
       const endIdx = headerBuf.indexOf('\r\n\r\n');
       if (endIdx === -1) {
-        if (headerBuf.length > 8192) done(new Error('代理响应头过大'));
+        if (headerBuf.length > 8192) done(new Error('Proxy response headers too large'));
         return;
       }
       socket.off('data', onData);
@@ -772,7 +772,7 @@ function openHttpConnectTunnel(parsedProxy, { host, port, targetHost, targetPort
       const match = statusLine.match(/^HTTP\/\d\.\d\s+(\d{3})/i);
       const code = match ? Number(match[1]) : 0;
       if (code < 200 || code >= 300) {
-        const err = new Error(`代理拒绝连接 (HTTP ${code || 'invalid'})`);
+        const err = new Error(`Proxy rejected connection (HTTP ${code || 'invalid'})`);
         if (code === 407) err.statusCode = 407;
         done(err);
         return;
@@ -783,22 +783,22 @@ function openHttpConnectTunnel(parsedProxy, { host, port, targetHost, targetPort
       done(null, socket);
     };
     socket.on('data', onData);
-    socket.once('timeout', () => done(new Error('代理连接超时')));
+    socket.once('timeout', () => done(new Error('Proxy connection timed out')));
     socket.once('error', (err) => done(err));
-    socket.once('end', () => done(new Error('代理提前断开连接')));
+    socket.once('end', () => done(new Error('Proxy closed connection early')));
   });
 }
 
 function openSocks5Tunnel(parsedProxy, { host, port, targetHost, targetPort, timeoutMs, signal }) {
   return new Promise((resolve, reject) => {
     if (signal?.aborted) {
-      reject(signal.reason || new Error('已取消'));
+      reject(signal.reason || new Error('Cancelled'));
       return;
     }
     let settled = false;
     const hasAuth = Boolean(parsedProxy.username || parsedProxy.password);
     const socket = net.createConnection({ host, port });
-    const onAbort = () => done(signal.reason || new Error('已取消'));
+    const onAbort = () => done(signal.reason || new Error('Cancelled'));
     const done = (err, sock) => {
       if (settled) return;
       settled = true;
@@ -822,7 +822,7 @@ function openSocks5Tunnel(parsedProxy, { host, port, targetHost, targetPort, tim
       if (stage === 'greeting' && buf.length >= 2) {
         const ver = buf[0], method = buf[1];
         buf = buf.subarray(2);
-        if (ver !== 0x05) { done(new Error('SOCKS5 代理响应无效')); return; }
+        if (ver !== 0x05) { done(new Error('Invalid SOCKS5 proxy response')); return; }
         if (method === 0x00) sendConnect();
         else if (method === 0x02 && hasAuth) {
           stage = 'auth';
@@ -830,7 +830,7 @@ function openSocks5Tunnel(parsedProxy, { host, port, targetHost, targetPort, tim
           const p = Buffer.from(safeDecodeUriComponent(parsedProxy.password), 'utf8');
           socket.write(Buffer.concat([Buffer.from([0x01, u.length]), u, Buffer.from([p.length]), p]));
         } else {
-          const err = new Error('SOCKS5 代理认证方式不支持');
+          const err = new Error('Unsupported SOCKS5 auth method');
           err.needsAuth = true;
           done(err);
           return;
@@ -840,7 +840,7 @@ function openSocks5Tunnel(parsedProxy, { host, port, targetHost, targetPort, tim
         const status = buf[1];
         buf = buf.subarray(2);
         if (status !== 0x00) {
-          const err = new Error('SOCKS5 代理认证失败');
+          const err = new Error('SOCKS5 authentication failed');
           err.needsAuth = true;
           done(err);
           return;
@@ -848,7 +848,7 @@ function openSocks5Tunnel(parsedProxy, { host, port, targetHost, targetPort, tim
         sendConnect();
       }
       if (stage === 'connect' && buf.length >= 4) {
-        if (buf[0] !== 0x05 || buf[1] !== 0x00) { done(new Error(`SOCKS5 转发失败 (0x${buf[1].toString(16)})`)); return; }
+        if (buf[0] !== 0x05 || buf[1] !== 0x00) { done(new Error(`SOCKS5 relay failed (0x${buf[1].toString(16)})`)); return; }
         const atyp = buf[3];
         const needed = atyp === 1 ? 10 : atyp === 4 ? 22 : atyp === 3 ? (buf.length >= 5 ? 7 + buf[4] : 999) : 999;
         if (buf.length < needed) return;
@@ -860,15 +860,15 @@ function openSocks5Tunnel(parsedProxy, { host, port, targetHost, targetPort, tim
       }
     };
     socket.on('data', onData);
-    socket.once('timeout', () => done(new Error('SOCKS5 代理超时')));
+    socket.once('timeout', () => done(new Error('SOCKS5 proxy timed out')));
     socket.once('error', (err) => done(err));
-    socket.once('end', () => done(new Error('SOCKS5 代理提前断开')));
+    socket.once('end', () => done(new Error('SOCKS5 proxy closed early')));
   });
 }
 
 async function openProxiedTcpOrTlsSocket(proxyUrl, { targetHost, targetPort, secure, timeoutMs = 15000, signal, tlsOptions }) {
   const normalizedProxy = normalizeProxyUrl(proxyUrl);
-  if (!normalizedProxy) throw new Error('代理地址格式无效');
+  if (!normalizedProxy) throw new Error('Invalid proxy URL format');
   const parsedProxy = new URL(normalizedProxy);
   const proxyHost = parsedProxy.hostname.replace(/^\[|\]$/g, '');
   const proxyPort = parsedProxy.port ? Number(parsedProxy.port) : defaultPortForProtocol(parsedProxy.protocol);
@@ -883,7 +883,7 @@ async function openProxiedTcpOrTlsSocket(proxyUrl, { targetHost, targetPort, sec
   });
   if (signal?.aborted) {
     rawSocket.destroy();
-    throw (signal.reason || new Error('已取消'));
+    throw (signal.reason || new Error('Cancelled'));
   }
   if (!secure) return rawSocket;
 
@@ -903,12 +903,12 @@ async function openProxiedTcpOrTlsSocket(proxyUrl, { targetHost, targetPort, sec
     const onAbort = () => {
       cleanup();
       tlsSocket.destroy();
-      if (!settled) { settled = true; reject(signal.reason || new Error('已取消')); }
+      if (!settled) { settled = true; reject(signal.reason || new Error('Cancelled')); }
     };
     const timer = setTimeout(() => {
       cleanup();
       tlsSocket.destroy();
-      if (!settled) { settled = true; reject(new Error('TLS 握手超时')); }
+      if (!settled) { settled = true; reject(new Error('TLS handshake timed out')); }
     }, timeoutMs);
     const cleanup = () => {
       clearTimeout(timer);
@@ -1047,7 +1047,7 @@ async function requestThroughProxy(targetUrl, proxyUrl, {
   direct,
 } = {}) {
   const normalizedProxy = normalizeProxyUrl(proxyUrl);
-  if (!normalizedProxy) throw new Error('代理地址格式无效');
+  if (!normalizedProxy) throw new Error('Invalid proxy URL format');
   const parsedProxy = new URL(normalizedProxy);
   const proxyHost = parsedProxy.hostname.replace(/^\[|\]$/g, '');
   const proxyPort = parsedProxy.port ? Number(parsedProxy.port) : defaultPortForProtocol(parsedProxy.protocol);
@@ -1084,7 +1084,7 @@ async function requestThroughProxy(targetUrl, proxyUrl, {
       socket?.destroy();
     };
     const onAbort = () => {
-      const err = signal.reason || new Error('请求超时');
+      const err = signal.reason || new Error('Request timed out');
       if (resRef && !resRef.destroyed) {
         try { resRef.destroy(err); } catch {}
       }
@@ -1131,8 +1131,8 @@ async function requestThroughProxy(targetUrl, proxyUrl, {
         if (signal.aborted) { onAbort(); return; }
         signal.addEventListener('abort', onAbort, { once: true });
       }
-      headerTimer = setTimeout(() => req.destroy(new Error('请求超时')), timeoutMs);
-      req.setTimeout(timeoutMs, () => req.destroy(new Error('请求超时')));
+      headerTimer = setTimeout(() => req.destroy(new Error('Request timed out')), timeoutMs);
+      req.setTimeout(timeoutMs, () => req.destroy(new Error('Request timed out')));
       if (bodyBuf && bodyBuf.length) req.write(bodyBuf);
       req.end();
     }).catch((error) => {
@@ -1143,7 +1143,7 @@ async function requestThroughProxy(targetUrl, proxyUrl, {
     if (forward && status === 407) {
       res.resume();
       cleanup();
-      const err = new Error('代理认证失败 (HTTP 407)');
+      const err = new Error('Proxy authentication failed (HTTP 407)');
       err.statusCode = 407;
       throw err;
     }
@@ -1185,11 +1185,11 @@ async function requestThroughProxy(targetUrl, proxyUrl, {
   };
 
   for (let hop = 0; hop <= maxRedirects; hop++) {
-    if (signal?.aborted) throw (signal.reason || new Error('已取消'));
+    if (signal?.aborted) throw (signal.reason || new Error('Cancelled'));
     const parsedTarget = URL.parse(currentUrl);
     const secure = parsedTarget?.protocol === 'https:';
     if (!secure && !(allowHttp && parsedTarget?.protocol === 'http:')) {
-      const err = new Error('仅支持 HTTPS 地址');
+      const err = new Error('Only HTTPS URLs are supported');
       err.noFallback = true;
       throw err;
     }
@@ -1201,7 +1201,7 @@ async function requestThroughProxy(targetUrl, proxyUrl, {
         });
       } catch {
         signal?.throwIfAborted();
-        const err = new Error('直连重定向请求失败');
+        const err = new Error('Direct redirect request failed');
         err.noFallback = true;
         throw err;
       }
@@ -1213,13 +1213,13 @@ async function requestThroughProxy(targetUrl, proxyUrl, {
     if ([301, 302, 303, 307, 308].includes(status) && location && redirect !== 'manual') {
       await Promise.resolve(response.body?.cancel?.()).catch(() => {});
       if (redirect === 'error') {
-        const err = new Error('不允许重定向');
+        const err = new Error('Redirects are not allowed');
         err.noFallback = true;
         throw err;
       }
       const nextUrl = URL.parse(location, currentUrl);
       if (!nextUrl || !['http:', 'https:'].includes(nextUrl.protocol) || (secure && nextUrl.protocol === 'http:')) {
-        const err = new Error(secure ? '仅支持 HTTPS 地址' : '重定向地址无效');
+        const err = new Error(secure ? 'Only HTTPS URLs are supported' : 'Invalid redirect URL');
         err.noFallback = true;
         throw err;
       }
@@ -1244,7 +1244,7 @@ async function requestThroughProxy(targetUrl, proxyUrl, {
     }
     return response;
   }
-  const err = new Error('重定向次数过多');
+  const err = new Error('Too many redirects');
   err.noFallback = true;
   throw err;
 }
@@ -1349,7 +1349,7 @@ async function openWebSocketThroughProxy(wsUrl, proxyUrl, { headers = {}, timeou
   const parsed = new URL(wsUrl);
   const secure = parsed.protocol === 'wss:';
   if (!secure && parsed.protocol !== 'ws:') {
-    throw new Error('仅支持 ws:// 或 wss:// 地址');
+    throw new Error('Only ws:// or wss:// URLs are supported');
   }
   const targetHost = parsed.hostname.replace(/^\[|\]$/g, '');
   const targetPort = parsed.port ? Number(parsed.port) : (secure ? 443 : 80);

@@ -52,7 +52,7 @@ export function escapeHtml(str) {
 
 export function deriveAccountLabel(email = '') {
   const lower = String(email || '').trim().toLowerCase();
-  if (!lower) return 'Colab 账号';
+  if (!lower) return 'Colab Account';
   const at = lower.indexOf('@');
   return at > 0 ? lower.slice(0, at) : lower;
 }
@@ -208,7 +208,7 @@ export function createAccountStore({ accountsPath, tokenPath, defaultScope = '' 
         const norm = normalizeAccountEntry({
           id: email || 'default',
           email,
-          label: email ? deriveAccountLabel(email) : '默认账号',
+          label: email ? deriveAccountLabel(email) : 'Default Account',
           access_token: legacy.access_token,
           refresh_token: legacy.refresh_token || '',
           token_type: legacy.token_type || 'Bearer',
@@ -313,7 +313,7 @@ export function createAccountStore({ accountsPath, tokenPath, defaultScope = '' 
         ...target,
         id: email,
         email,
-        label: target.label && target.label !== '默认账号' ? target.label : deriveAccountLabel(email),
+        label: target.label && target.label !== 'Default Account' && target.label !== '默认账号' ? target.label : deriveAccountLabel(email),
         access_token: target.access_token || legacyAcc.access_token,
         refresh_token: target.refresh_token || legacyAcc.refresh_token,
         expiry_date: Math.max(Number(target.expiry_date || 0), Number(legacyAcc.expiry_date || 0)),
@@ -329,7 +329,7 @@ export function createAccountStore({ accountsPath, tokenPath, defaultScope = '' 
       ...legacyAcc,
       id: email,
       email,
-      label: legacyAcc.label && legacyAcc.label !== '默认账号' ? legacyAcc.label : deriveAccountLabel(email),
+      label: legacyAcc.label && legacyAcc.label !== 'Default Account' && legacyAcc.label !== '默认账号' ? legacyAcc.label : deriveAccountLabel(email),
     });
     store.accounts[idx] = upgraded;
     if (wasActive) store.active_account_id = upgraded.id;

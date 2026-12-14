@@ -136,13 +136,13 @@ export function buildInjectedScript(origin) {
   function callHost(method, params = {}) {
     return new Promise((resolve, reject) => {
       if (typeof globalThis.__colabPanelHost !== 'function') {
-        reject(new Error('Colab Host 未连接'));
+        reject(new Error('Colab Host disconnected'));
         return;
       }
       const id = ++seq;
       const timer = setTimeout(() => {
         pending.delete(id);
-        reject(new Error('请求超时'));
+        reject(new Error('Request timed out'));
       }, 22000);
       pending.set(id, { resolve, reject, timer });
       try {
@@ -320,7 +320,7 @@ export function buildInjectedScript(origin) {
     keepAliveStats: null,
     selectedSpecKey: (() => { try { return localStorage.getItem(STORAGE_SPEC_KEY) || ''; } catch { return ''; } })(),
     intervalSec: 30,
-    queue: { running: false, attempts: 0, status_text: '空闲', logs: [] },
+    queue: { running: false, attempts: 0, status_text: 'Idle', logs: [] },
     wasQueueRunning: false,
     accounts: [],
     activeAccount: null,
@@ -458,7 +458,7 @@ export function buildInjectedScript(origin) {
     if (raw.includes('PRO_PLUS') || raw.includes('PRO+')) return { label: 'PRO+', tone: 'proplus' };
     if (raw.includes('PRO')) return { label: 'PRO', tone: 'pro' };
     if (raw.includes('FREE')) return { label: 'FREE', tone: 'free' };
-    return { label: raw || '已登录', tone: 'free' };
+    return { label: raw || 'Signed In', tone: 'free' };
   }
 
   function formatTierCode(rawCode = '') {
@@ -471,7 +471,7 @@ export function buildInjectedScript(origin) {
 
   function formatShapeLabel(rawShape) {
     const s = String(rawShape || 'STANDARD').replace(/^SHAPE_/, '');
-    return s === 'HIGHMEM' ? '高内存' : s === 'STANDARD' ? '标准' : s;
+    return s === 'HIGHMEM' ? 'High-RAM' : s === 'STANDARD' ? 'Standard' : s;
   }
 
   function parseRegionFromUrl(url = '') {
@@ -479,18 +479,18 @@ export function buildInjectedScript(origin) {
     if (!m) return null;
     const code = m[1].toLowerCase();
     const map = {
-      'asia-southeast1': '新加坡',
-      'asia-east1': '台湾',
-      'asia-northeast1': '东京',
-      'asia-northeast3': '首尔',
-      'asia-south1': '孟买',
-      'us-central1': '美中',
-      'us-west1': '美西',
-      'us-west4': '美西',
-      'us-east1': '美东',
-      'us-east4': '美东',
-      'europe-west1': '比利时',
-      'europe-west4': '荷兰',
+      'asia-southeast1': 'Singapore',
+      'asia-east1': 'Taiwan',
+      'asia-northeast1': 'Tokyo',
+      'asia-northeast3': 'Seoul',
+      'asia-south1': 'Mumbai',
+      'us-central1': 'US Central',
+      'us-west1': 'US West',
+      'us-west4': 'US West',
+      'us-east1': 'US East',
+      'us-east4': 'US East',
+      'europe-west1': 'Belgium',
+      'europe-west4': 'Netherlands',
     };
     return { code, label: map[code] || code };
   }
@@ -508,7 +508,7 @@ export function buildInjectedScript(origin) {
     if (!iso) return '';
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return '';
-    return d.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+    return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
   }
 
   function formatGiB(bytes, digits = 1) {
@@ -599,7 +599,7 @@ export function buildInjectedScript(origin) {
           if (ov.ok) {
             applyOverviewPayload(ov);
             if (manual && !silent && !state.error) {
-              showToast('已同步');
+              showToast('Synced');
             }
           } else if (ov.error) {
             state.error = ov.error;
@@ -648,7 +648,7 @@ export function buildInjectedScript(origin) {
             state.wasQueueRunning = false;
             playBeep();
             const label = q.target.accelerator === 'NONE' ? 'CPU' : q.target.accelerator;
-            showToast(\`已抢到 \${label}!\`);
+            showToast(\`Allocated \${label}!\`);
             syncAll({ refreshOverview: true, silent: true });
           } else {
             state.wasQueueRunning = false;
@@ -711,7 +711,7 @@ export function buildInjectedScript(origin) {
             input.textContent = (input.textContent || '') + payload;
             input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: payload }));
           }
-          showToast('已填入输入框');
+          showToast('Inserted into composer');
           return;
         }
         const proto = input.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
@@ -720,17 +720,17 @@ export function buildInjectedScript(origin) {
         if (setter) setter.call(input, nextVal);
         else input.value = nextVal;
         input.dispatchEvent(new Event('input', { bubbles: true }));
-        showToast('已填入输入框');
+        showToast('Inserted into composer');
         return;
       } catch {}
     }
-    navigator.clipboard?.writeText(text).then(() => showToast('已复制到剪贴板'));
+    navigator.clipboard?.writeText(text).then(() => showToast('Copied to clipboard'));
   }
 
   function computeBadge() {
-    if (!state.hasClientId && state.accounts.length === 0) return { text: '待配置', tone: 'warning' };
-    if (!state.authenticated && state.accounts.length === 0) return { text: state.loginState === 'pending' ? '授权中' : '未登录', tone: state.loginState === 'pending' ? 'active' : undefined };
-    if (state.queue?.running) return { text: \`排队 #\${state.queue.attempts || 1}\`, tone: 'warning' };
+    if (!state.hasClientId && state.accounts.length === 0) return { text: 'Setup', tone: 'warning' };
+    if (!state.authenticated && state.accounts.length === 0) return { text: state.loginState === 'pending' ? 'Authorizing' : 'Signed Out', tone: state.loginState === 'pending' ? 'active' : undefined };
+    if (state.queue?.running) return { text: \`Queue #\${state.queue.attempts || 1}\`, tone: 'warning' };
     const displayRts = getDisplayRuntimes();
     const totalRts = displayRts.length > 0
       ? displayRts.length
@@ -740,15 +740,15 @@ export function buildInjectedScript(origin) {
       const accel = firstSpec.accelerator && firstSpec.accelerator !== 'NONE'
         ? String(firstSpec.accelerator).replace(/^ACCELERATOR_TYPE_/, '')
         : 'CPU';
-      return { text: totalRts === 1 ? accel : \`\${totalRts} 台 (\${accel})\`, tone: 'success' };
+      return { text: totalRts === 1 ? accel : \`\${totalRts}x (\${accel})\`, tone: 'success' };
     }
     if (state.open) return { text: '' };
     const agg = computeAccountsAggregate();
     if (agg.count > 1) {
       if (agg.knownBalanceCount > 0) {
-        return { text: \`\${agg.count}账号 · \${formatCuCompact(agg.totalBalance)} CU\`, tone: 'success' };
+        return { text: \`\${agg.count} accts · \${formatCuCompact(agg.totalBalance)} CU\`, tone: 'success' };
       }
-      return { text: \`\${agg.count} 账号\`, tone: 'active' };
+      return { text: \`\${agg.count} accts\`, tone: 'active' };
     }
     const tier = formatTier(state.subscription);
     const bal = state.ccuInfo?.ok && state.ccuInfo.balance != null ? Number(state.ccuInfo.balance) : null;
@@ -766,12 +766,12 @@ export function buildInjectedScript(origin) {
     const pings = Number(stats.ping_count || 0);
     const lastAt = stats.last_ping_at ? formatClockTime(stats.last_ping_at) : '';
     const detail = state.keepAliveEnabled
-      ? \`每 4m 自动保活心跳\${pings > 0 ? \` · 累计 \${pings} 次\` : ''}\${lastAt ? \` (最近 \${lastAt})\` : ''}，点击关闭\`
-      : '后台自动保活已关闭，点击开启';
+      ? \`Auto keep-alive every 4m\${pings > 0 ? \` · \${pings} pings\` : ''}\${lastAt ? \` (last \${lastAt})\` : ''}. Click to disable\`
+      : 'Background keep-alive is off. Click to enable';
     return \`
       <button type="button" class="cb-ka-pill" data-active="\${state.keepAliveEnabled ? 'true' : 'false'}" data-action="toggle-keepalive" title="\${escapeHtml(detail)}">
         <span class="cb-ka-dot"></span>
-        <span>\${state.keepAliveEnabled ? '保活已开' : '保活已关'}</span>
+        <span>\${state.keepAliveEnabled ? 'Keep-Alive On' : 'Keep-Alive Off'}</span>
       </button>
     \`;
   }
@@ -806,9 +806,9 @@ export function buildInjectedScript(origin) {
             <span>\${escapeHtml(state.error)}</span>
             \${state.authenticated && (state.needsReauth || state.loginState === 'pending') ? \`
               <div class="cb-row" style="justify-content:flex-end;gap:4px;">
-                \${state.authUrl && state.loginState === 'pending' ? \`<button type="button" class="cb-btn cb-btn-sm" data-action="copy-auth-url">复制链接</button>\` : ''}
+                \${state.authUrl && state.loginState === 'pending' ? \`<button type="button" class="cb-btn cb-btn-sm" data-action="copy-auth-url">Copy Link</button>\` : ''}
                 <button type="button" class="cb-btn cb-btn-sm cb-btn-primary" data-action="login" \${state.loginState === 'pending' ? 'disabled' : ''}>
-                  \${state.loginState === 'pending' ? '等待浏览器授权...' : '重新授权'}
+                  \${state.loginState === 'pending' ? 'Waiting for browser auth...' : 'Re-authorize'}
                 </button>
               </div>
             \` : ''}
@@ -828,17 +828,17 @@ export function buildInjectedScript(origin) {
       if (state.authenticated) {
         const ccu = state.ccuInfo;
         const totalSummary = multiAcc && agg.knownBalanceCount > 0
-          ? \`共 \${agg.count} 账号 · 总计 \${formatCuCompact(agg.totalBalance)} CU\`
+          ? \`\${agg.count} accounts · Total \${formatCuCompact(agg.totalBalance)} CU\`
           : multiAcc
-            ? \`共 \${agg.count} 个账号\`
+            ? \`\${agg.count} accounts\`
             : '';
 
         if (ccu?.ok && ccu.balance != null) {
           const bal = Number(ccu.balance);
           const balStr = formatCuCompact(bal);
           const rate = Number(ccu.hourly_rate || 0);
-          const etaPart = rate > 0 && bal > 0 ? \` · 约 \${(bal / rate).toFixed(1)}h\` : '';
-          const tip = \`剩余计算单元: \${bal.toFixed(2)} CU | 消耗速率: \${rate.toFixed(2)} CU/h\${etaPart}\${ccu.stale ? ' (缓存)' : ''}\`;
+          const etaPart = rate > 0 && bal > 0 ? \` · ~\${(bal / rate).toFixed(1)}h\` : '';
+          const tip = \`Remaining CU: \${bal.toFixed(2)} CU | Burn rate: \${rate.toFixed(2)} CU/h\${etaPart}\${ccu.stale ? ' (cached)' : ''}\`;
           cuHeroHtml = \`
             <span class="cb-cu-val" title="\${escapeHtml(tip)}">
               <span class="cb-cu-num \${bal < 10 ? 'warn' : ''}">\${escapeHtml(balStr)}</span>
@@ -849,13 +849,13 @@ export function buildInjectedScript(origin) {
             primaryRightMeta = \`\${rate.toFixed(2)} CU/h\${etaPart}\`;
             extraSubMeta = totalSummary;
           } else {
-            primaryRightMeta = totalSummary || '当前无消耗';
+            primaryRightMeta = totalSummary || 'No active burn';
           }
         } else if (ccu?.needs_reauth || !state.hasBalanceScope) {
-          cuHeroHtml = \`<span class="cb-muted" title="请前往侧边面板重新授权即可显示精确余额">需重登查余额</span>\`;
+          cuHeroHtml = \`<span class="cb-muted" title="Re-authorize in the side panel to view exact CU balance">Re-auth for CU</span>\`;
           primaryRightMeta = totalSummary;
         } else if (ccu?.error) {
-          cuHeroHtml = \`<span class="cb-muted" title="\${escapeHtml(ccu.error)}">余额未返回</span>\`;
+          cuHeroHtml = \`<span class="cb-muted" title="\${escapeHtml(ccu.error)}">CU unavailable</span>\`;
           primaryRightMeta = totalSummary;
         } else {
           cuHeroHtml = \`<span class="cb-cu-val"><span class="cb-cu-num">--</span><span class="cb-cu-unit">CU</span></span>\`;
@@ -865,18 +865,18 @@ export function buildInjectedScript(origin) {
 
       const hasAnyAccount = state.authenticated || accounts.length > 0;
       const accIdentityHtml = hasAnyAccount
-        ? \`<button type="button" class="cb-acc-trigger" data-action="toggle-acc-menu" aria-expanded="\${state.accMenuOpen ? 'true' : 'false'}" title="当前账号: \${escapeHtml(activeEmail || activeLabel)}（点击切换或查看账号）">
-            <span class="cb-acc-trigger-label">\${escapeHtml(activeLabel || '切换账号')}</span>
+        ? \`<button type="button" class="cb-acc-trigger" data-action="toggle-acc-menu" aria-expanded="\${state.accMenuOpen ? 'true' : 'false'}" title="Active account: \${escapeHtml(activeEmail || activeLabel)} (click to switch)">
+            <span class="cb-acc-trigger-label">\${escapeHtml(activeLabel || 'Switch Account')}</span>
             <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
           </button>\`
-        : \`<span class="cb-muted">\${state.hasClientId ? '未登录 Colab' : '未配置 OAuth'}</span>\`;
+        : \`<span class="cb-muted">\${state.hasClientId ? 'Not signed in' : 'OAuth not configured'}</span>\`;
 
       const menuAccounts = accounts.length > 0
         ? accounts
         : (state.activeAccount ? [{ ...state.activeAccount, active: true, authenticated: state.authenticated, tier: tier.label }] : []);
 
       const accMenuHtml = (hasAnyAccount && state.accMenuOpen)
-        ? \`<div class="cb-acc-menu" role="listbox" aria-label="切换 Colab 账号">
+        ? \`<div class="cb-acc-menu" role="listbox" aria-label="Switch Colab Account">
             \${menuAccounts.map((acc) => {
               const isActive = Boolean(acc.active || (activeId && acc.id === activeId));
               const accTier = formatTierCode(acc.tier);
@@ -885,7 +885,7 @@ export function buildInjectedScript(origin) {
                 : acc.balance;
               const balText = balVal != null && Number.isFinite(Number(balVal))
                 ? \`\${formatCuCompact(balVal)} CU\`
-                : (acc.authenticated ? '-- CU' : '需授权');
+                : (acc.authenticated ? '-- CU' : 'Auth needed');
               const rtCount = Number(acc.active_runtimes || 0);
               const dotCls = acc.authenticated ? 'online' : '';
               return \`
@@ -894,7 +894,7 @@ export function buildInjectedScript(origin) {
                     <span class="cb-dot \${dotCls}"></span>
                     <span class="cb-acc-opt-name">\${escapeHtml(acc.label || acc.email || acc.id)}</span>
                     \${accTier.label ? \`<span class="cb-tier" data-tone="\${accTier.tone}">\${escapeHtml(accTier.label)}</span>\` : ''}
-                    \${rtCount > 0 ? \`<span class="cb-chip">\${rtCount}台</span>\` : ''}
+                    \${rtCount > 0 ? \`<span class="cb-chip">\${rtCount}x</span>\` : ''}
                   </span>
                   <span class="cb-acc-opt-right">
                     <span>\${escapeHtml(balText)}</span>
@@ -903,7 +903,7 @@ export function buildInjectedScript(origin) {
                 </button>
               \`;
             }).join('')}
-            \${menuAccounts.length <= 1 ? '<div class="cb-acc-menu-foot">当前仅 1 个账号 · 可在侧边「Colab 算力面板」添加更多账号</div>' : ''}
+            \${menuAccounts.length <= 1 ? '<div class="cb-acc-menu-foot">Only 1 account connected · Add more in Colab Compute Panel</div>' : ''}
           </div>\`
         : '';
 
@@ -918,11 +918,11 @@ export function buildInjectedScript(origin) {
             <div style="display:flex;align-items:center;gap:4px;flex:none;">
               \${state.toastMsg ? \`<span class="cb-toast">\${escapeHtml(state.toastMsg)}</span>\` : ''}
               \${state.authenticated ? \`
-                <button type="button" class="cb-icon-btn \${state.loading ? 'spinning' : ''}" data-action="refresh" title="刷新算力与实例状态" \${state.loading ? 'disabled' : ''}>
+                <button type="button" class="cb-icon-btn \${state.loading ? 'spinning' : ''}" data-action="refresh" title="Refresh balance and runtimes" \${state.loading ? 'disabled' : ''}>
                   <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
                 </button>
               \` : (state.hasClientId && state.loginState !== 'pending' ? \`
-                <button type="button" class="cb-btn cb-btn-sm cb-btn-primary" data-action="login">登录</button>
+                <button type="button" class="cb-btn cb-btn-sm cb-btn-primary" data-action="login">Sign In</button>
               \` : '')}
             </div>
           </div>
@@ -936,14 +936,14 @@ export function buildInjectedScript(origin) {
           \` : \`
             <div class="cb-muted" style="font-size:10.5px;line-height:1.45;">
               \${state.loginState === 'pending'
-                ? '正在等待浏览器完成 Google 授权...'
-                : '请前往侧边「Colab 算力面板」配置凭证、登录或管理多账号'}
+                ? 'Waiting for Google authorization in browser...'
+                : 'Open Colab Compute Panel in the side pane to configure OAuth and sign in'}
             </div>
           \`}
           \${(state.loginState === 'pending') ? \`
             <div class="cb-row" style="font-size:10.5px;flex-wrap:wrap;gap:4px;justify-content:flex-end;">
-              \${state.authUrl ? '<button type="button" class="cb-btn cb-btn-sm" data-action="copy-auth-url">复制链接</button>' : ''}
-              <button type="button" class="cb-btn cb-btn-sm cb-btn-danger" data-action="cancel-auth">取消授权</button>
+              \${state.authUrl ? '<button type="button" class="cb-btn cb-btn-sm" data-action="copy-auth-url">Copy Link</button>' : ''}
+              <button type="button" class="cb-btn cb-btn-sm cb-btn-danger" data-action="cancel-auth">Cancel</button>
             </div>
           \` : ''}
         </div>
@@ -955,7 +955,7 @@ export function buildInjectedScript(origin) {
         if (displayRuntimes.length === 0) {
           rtSectionHtml = \`
             <div class="cb-section-bar">
-              <span>\${multiAcc ? '全部账号暂无运行中实例' : '暂无运行中实例'}</span>
+              <span>\${multiAcc ? 'No active runtimes across accounts' : 'No active runtimes'}</span>
               \${renderKeepAlivePill()}
             </div>
           \`;
@@ -1009,9 +1009,9 @@ export function buildInjectedScript(origin) {
 
             const meters = [];
             if (memPct != null) {
-              const diskTip = diskTotal > 0 ? \` | 磁盘: \${formatGiB(diskUsed, 1)} / \${formatGiB(diskTotal, 0)} GB (\${diskPct}%)\` : '';
+              const diskTip = diskTotal > 0 ? \` | Disk: \${formatGiB(diskUsed, 1)} / \${formatGiB(diskTotal, 0)} GB (\${diskPct}%)\` : '';
               meters.push(\`
-                <div class="cb-meter" data-tone="\${toneForPct(memPct)}" title="系统内存 (RAM): \${formatGiB(memUsed, 2)} / \${formatGiB(memTotal, 1)} GB (\${memPct}%)\${escapeHtml(diskTip)}">
+                <div class="cb-meter" data-tone="\${toneForPct(memPct)}" title="System RAM: \${formatGiB(memUsed, 2)} / \${formatGiB(memTotal, 1)} GB (\${memPct}%)\${escapeHtml(diskTip)}">
                   <div class="cb-meter-top">
                     <span class="cb-muted" style="font-size:10px;">RAM</span>
                     <span class="cb-meter-val">\${escapeHtml(formatGiB(memUsed, 1))}/\${escapeHtml(formatGiB(memTotal, 0))}G</span>
@@ -1025,7 +1025,7 @@ export function buildInjectedScript(origin) {
               const utilLabel = gpuUtilPct != null ? \` · \${gpuUtilPct}%\` : '';
               const barPct = Math.max(vramPct, gpuUtilPct || 0);
               meters.push(\`
-                <div class="cb-meter" data-tone="\${toneForPct(barPct)}" title="\${escapeHtml(gpuName)} 显存: \${formatGiB(vramUsed, 2)} / \${formatGiB(vramTotal, 1)} GB (\${vramPct}%) | 算力负载: \${gpuUtilPct ?? 0}%">
+                <div class="cb-meter" data-tone="\${toneForPct(barPct)}" title="\${escapeHtml(gpuName)} VRAM: \${formatGiB(vramUsed, 2)} / \${formatGiB(vramTotal, 1)} GB (\${vramPct}%) | Util: \${gpuUtilPct ?? 0}%">
                   <div class="cb-meter-top">
                     <span class="cb-muted" style="font-size:10px;">GPU\${escapeHtml(utilLabel)}</span>
                     <span class="cb-meter-val">\${escapeHtml(formatGiB(vramUsed, 1))}/\${escapeHtml(formatGiB(vramTotal, 1))}G</span>
@@ -1035,7 +1035,7 @@ export function buildInjectedScript(origin) {
               \`);
             } else if (diskPct != null) {
               meters.push(\`
-                <div class="cb-meter" data-tone="\${toneForPct(diskPct)}" title="磁盘占用: \${formatGiB(diskUsed, 2)} / \${formatGiB(diskTotal, 1)} GB (\${diskPct}%)">
+                <div class="cb-meter" data-tone="\${toneForPct(diskPct)}" title="Disk Usage: \${formatGiB(diskUsed, 2)} / \${formatGiB(diskTotal, 1)} GB (\${diskPct}%)">
                   <div class="cb-meter-top">
                     <span class="cb-muted" style="font-size:10px;">Disk</span>
                     <span class="cb-meter-val">\${escapeHtml(formatGiB(diskUsed, 1))}/\${escapeHtml(formatGiB(diskTotal, 0))}G</span>
@@ -1053,41 +1053,41 @@ export function buildInjectedScript(origin) {
             const timeBadges = [];
             if (upMs != null) {
               const startClock = formatClockTime(jst.started);
-              const lifeTip = lifeReleaseMs != null ? \`，上限剩余约 \${formatDurationShort(lifeReleaseMs)} (最长 \${maxLifeHours}h)\` : '';
-              timeBadges.push(\`<span title="启动于 \${escapeHtml(startClock)}\${escapeHtml(lifeTip)}">运行 \${escapeHtml(formatDurationShort(upMs))}</span>\`);
+              const lifeTip = lifeReleaseMs != null ? \`, ~\${formatDurationShort(lifeReleaseMs)} left (max \${maxLifeHours}h)\` : '';
+              timeBadges.push(\`<span title="Started \${escapeHtml(startClock)}\${escapeHtml(lifeTip)}">Up \${escapeHtml(formatDurationShort(upMs))}</span>\`);
             }
             if (usedCu != null) {
               const cuStr = usedCu < 10 ? usedCu.toFixed(2) : usedCu.toFixed(1);
               const usdStr = usedUsd < 0.01 && usedUsd > 0 ? '<$0.01' : \`$\${usedUsd.toFixed(2)}\`;
-              timeBadges.push(\`<span style="color:var(--cb-fg);font-weight:500;" title="参考消耗速率: ~\${rate.cuPerHour.toFixed(2)} CU/h ($\${rate.usdPerHour.toFixed(2)}/h)">~\${escapeHtml(cuStr)} CU (\${escapeHtml(usdStr)})</span>\`);
+              timeBadges.push(\`<span style="color:var(--cb-fg);font-weight:500;" title="Est. burn rate: ~\${rate.cuPerHour.toFixed(2)} CU/h ($\${rate.usdPerHour.toFixed(2)}/h)">~\${escapeHtml(cuStr)} CU (\${escapeHtml(usdStr)})</span>\`);
             } else {
-              timeBadges.push(\`<span title="参考消耗速率">~\${rate.cuPerHour.toFixed(2)} CU/h ($\${rate.usdPerHour.toFixed(2)}/h)</span>\`);
+              timeBadges.push(\`<span title="Est. burn rate">~\${rate.cuPerHour.toFixed(2)} CU/h ($\${rate.usdPerHour.toFixed(2)}/h)</span>\`);
             }
             if (idleReleaseMs != null) {
               const actClock = formatClockTime(jst.last_activity);
               const idleStyle = idleWarn ? 'color:#fbbf24;font-weight:500;' : '';
-              timeBadges.push(\`<span style="\${idleStyle}" title="最后活跃 \${escapeHtml(actClock)}（已空闲 \${escapeHtml(formatDurationShort(idleMs))}，约 90m 自动释放）">闲置 ~\${escapeHtml(formatDurationShort(idleReleaseMs))}</span>\`);
+              timeBadges.push(\`<span style="\${idleStyle}" title="Last active \${escapeHtml(actClock)} (idle \${escapeHtml(formatDurationShort(idleMs))}, ~90m timeout)">Idle ~\${escapeHtml(formatDurationShort(idleReleaseMs))}</span>\`);
             } else if (Number.isFinite(expireMs) && expireMs > now) {
-              timeBadges.push(\`<span title="连接 Token 刷新时间 \${escapeHtml(formatClockTime(conn.expireTime))}">凭证 \${escapeHtml(formatDurationShort(expireMs - now))}</span>\`);
+              timeBadges.push(\`<span title="Proxy token refreshes at \${escapeHtml(formatClockTime(conn.expireTime))}">Token \${escapeHtml(formatDurationShort(expireMs - now))}</span>\`);
             }
             if (jst.started) {
               const kStyle = kernels > 0 ? 'color:#4ade80;' : '';
-              timeBadges.push(\`<span style="\${kStyle}" title="Jupyter 活跃内核数: \${kernels}，连接数: \${conns}">内核 \${kernels}</span>\`);
+              timeBadges.push(\`<span style="\${kStyle}" title="Active Jupyter kernels: \${kernels}, connections: \${conns}">Kernels \${kernels}</span>\`);
             }
 
             return \`
               <div class="cb-surface">
                 <div class="cb-row">
-                  <div class="cb-left" style="font-weight:600;" title="所属账号: \${escapeHtml(ownerEmail || ownerLabel)} | 实例 ID: \${escapeHtml(shortId || rt.name || '-')} | 费率: ~\${rate.cuPerHour.toFixed(2)} CU/h">
+                  <div class="cb-left" style="font-weight:600;" title="Account: \${escapeHtml(ownerEmail || ownerLabel)} | Runtime: \${escapeHtml(shortId || rt.name || '-')} | Rate: ~\${rate.cuPerHour.toFixed(2)} CU/h">
                     <span class="cb-dot online"></span>
                     <span>\${escapeHtml(accel)}</span>
                     <span class="cb-chip">\${escapeHtml(shape)}</span>
-                    \${ownerLabel ? \`<span class="cb-acc-chip \${ownerActive ? 'active' : ''}" title="所属账号: \${escapeHtml(ownerEmail || ownerLabel)}">\${escapeHtml(ownerLabel)}</span>\` : ''}
-                    \${region ? \`<span class="cb-chip" title="机房区域: \${escapeHtml(region.code)}">\${escapeHtml(region.label)}</span>\` : ''}
+                    \${ownerLabel ? \`<span class="cb-acc-chip \${ownerActive ? 'active' : ''}" title="Account: \${escapeHtml(ownerEmail || ownerLabel)}">\${escapeHtml(ownerLabel)}</span>\` : ''}
+                    \${region ? \`<span class="cb-chip" title="Region: \${escapeHtml(region.code)}">\${escapeHtml(region.label)}</span>\` : ''}
                   </div>
                   <div style="display:flex;align-items:center;gap:4px;flex:none;">
-                    <button type="button" class="cb-btn cb-btn-sm" data-action="keepalive-now" data-account-id="\${escapeHtml(ownerId)}" title="立即对该实例所属账号执行保活心跳并重置闲置倒计时">续期</button>
-                    <button type="button" class="cb-btn cb-btn-sm cb-btn-danger" data-action="delete-rt" data-idx="\${idx}" data-account-id="\${escapeHtml(ownerId)}">释放</button>
+                    <button type="button" class="cb-btn cb-btn-sm" data-action="keepalive-now" data-account-id="\${escapeHtml(ownerId)}" title="Send keep-alive heartbeat now to reset idle timeout">Ping</button>
+                    <button type="button" class="cb-btn cb-btn-sm cb-btn-danger" data-action="delete-rt" data-idx="\${idx}" data-account-id="\${escapeHtml(ownerId)}">Release</button>
                   </div>
                 </div>
                 \${meters.length ? \`<div class="cb-meter-grid">\${meters.join('')}</div>\` : ''}
@@ -1099,8 +1099,8 @@ export function buildInjectedScript(origin) {
           rtSectionHtml = \`
             <div class="cb-section-bar">
               <span class="cb-left">
-                <span>运行中实例</span>
-                <span class="cb-chip">\${displayRuntimes.length} 台</span>
+                <span>Active Runtimes</span>
+                <span class="cb-chip">\${displayRuntimes.length}</span>
               </span>
               \${renderKeepAlivePill()}
             </div>
@@ -1123,22 +1123,22 @@ export function buildInjectedScript(origin) {
               const rawAccel = String(s.accelerator || 'NONE').replace(/^ACCELERATOR_TYPE_/, '');
               const accel = rawAccel === 'NONE' ? 'CPU' : rawAccel;
               const rawShape = String(s.shape || 'STANDARD').replace(/^SHAPE_/, '');
-              const shape = rawShape === 'HIGHMEM' ? '高内存' : rawShape === 'STANDARD' ? '标准' : rawShape;
+              const shape = rawShape === 'HIGHMEM' ? 'High-RAM' : rawShape === 'STANDARD' ? 'Standard' : rawShape;
               const rate = estimateSpecRate(accel, rawShape);
               const priceTag = \`~\${rate.cuPerHour.toFixed(1)} CU/h ($\${rate.usdPerHour.toFixed(2)}/h)\`;
               const disabled = !s.eligible ? 'disabled' : '';
               const selected = k === state.selectedSpecKey ? 'selected' : '';
-              return \`<option value="\${escapeHtml(k)}" \${selected} \${disabled}>\${escapeHtml(accel)} (\${escapeHtml(shape)}) · \${escapeHtml(priceTag)}\${!s.eligible ? ' [无权限]' : ''}</option>\`;
+              return \`<option value="\${escapeHtml(k)}" \${selected} \${disabled}>\${escapeHtml(accel)} (\${escapeHtml(shape)}) · \${escapeHtml(priceTag)}\${!s.eligible ? ' [Ineligible]' : ''}</option>\`;
             }).join('')
-          : '<option value="">默认规格 (GPU / CPU)</option>';
+          : '<option value="">Default Spec (GPU / CPU)</option>';
 
         const q = state.queue || {};
         const lastLog = q.logs && q.logs.length ? q.logs[0] : null;
         const logLevel = q.running ? 'warn' : lastLog?.level || (q.acquired_runtime ? 'success' : 'info');
         const logSummary = q.running
-          ? (q.status_text || '排队中...')
+          ? (q.status_text || 'Queueing...')
           : lastLog
-            ? \`[\${lastLog.time}] \${String(lastLog.message || '').replace(/SHAPE_STANDARD/g, '标准').replace(/SHAPE_HIGHMEM/g, '高内存')}\`
+            ? \`[\${lastLog.time}] \${String(lastLog.message || '').replace(/SHAPE_STANDARD/g, 'Standard').replace(/SHAPE_HIGHMEM/g, 'High-RAM')}\`
             : (q.status_text || '');
         const queueTargetLabel = q.running && q.account_label ? q.account_label : activeLabel;
 
@@ -1146,7 +1146,7 @@ export function buildInjectedScript(origin) {
           <div class="cb-queue">
             \${(multiAcc || q.running) && queueTargetLabel ? \`
               <div class="cb-row" style="font-size:10.5px;">
-                <span class="cb-muted">\${q.running ? '正在排队账号' : '抢算力目标账号'}</span>
+                <span class="cb-muted">\${q.running ? 'Queueing Account' : 'Target Account'}</span>
                 <span class="cb-chip">\${escapeHtml(queueTargetLabel)}</span>
               </div>
             \` : ''}
@@ -1154,14 +1154,14 @@ export function buildInjectedScript(origin) {
               \${optionsHtml}
             </select>
             <div class="cb-queue-ctrl">
-              <label class="cb-interval" title="排队轮询间隔（15~300 秒）">
-                <span>间隔</span>
+              <label class="cb-interval" title="Polling interval (15-300 sec)">
+                <span>Every</span>
                 <input data-field="interval-sec" type="number" min="15" max="300" value="\${escapeHtml(state.intervalSec)}" \${q.running ? 'disabled' : ''} />
-                <span>秒</span>
+                <span>s</span>
               </label>
               \${q.running
-                ? \`<button type="button" class="cb-btn cb-btn-danger cb-queue-cta" data-action="stop-queue">停止排队</button>\`
-                : \`<button type="button" class="cb-btn cb-btn-primary cb-queue-cta" data-action="start-queue">开始抢算力</button>\`
+                ? \`<button type="button" class="cb-btn cb-btn-danger cb-queue-cta" data-action="stop-queue">Stop Queue</button>\`
+                : \`<button type="button" class="cb-btn cb-btn-primary cb-queue-cta" data-action="start-queue">Start Queue</button>\`
               }
             </div>
             \${(q.running || q.attempts > 0 || lastLog) ? \`
@@ -1180,7 +1180,7 @@ export function buildInjectedScript(origin) {
     const nextHtml = \`
       <section data-testid="colab-overview-section" class="cb-ov-sec pt-ov-sec">
         <button type="button" class="cb-ov-toggle pt-ov-toggle" aria-expanded="\${state.open}" data-action="toggle-section">
-          <span class="cb-ov-title pt-ov-title">Colab 算力</span>
+          <span class="cb-ov-title pt-ov-title">Colab Compute</span>
           \${badge.text ? \`<span data-role="cb-badge" class="cb-ov-badge pt-ov-badge" \${badge.tone ? \`data-tone="\${badge.tone}"\` : ''}>\${escapeHtml(badge.text)}</span>\` : ''}
           <span class="cb-ov-chev pt-ov-chev" aria-hidden="true">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
@@ -1239,10 +1239,10 @@ export function buildInjectedScript(origin) {
         .then((res) => {
           if (reqId !== switchReqSeq) return;
           state.loading = false;
-          if (res?.ok === false) throw new Error(res.error || '切换账号失败');
+          if (res?.ok === false) throw new Error(res.error || 'Failed to switch account');
           if (res?.ok) {
             applyOverviewPayload(res);
-            showToast('已切换');
+            showToast('Switched account');
           } else {
             syncAll({ refreshOverview: true, silent: true });
           }
@@ -1263,10 +1263,10 @@ export function buildInjectedScript(origin) {
       render();
       callHost('runtime.keepalive', { enabled: nextEnabled, trigger: false })
         .then((res) => {
-          if (res?.ok === false) throw new Error(res.error || '切换保活失败');
+          if (res?.ok === false) throw new Error(res.error || 'Failed to toggle keep-alive');
           if (typeof res?.keep_alive_enabled === 'boolean') state.keepAliveEnabled = res.keep_alive_enabled;
           if (res?.keep_alive_stats && typeof res.keep_alive_stats === 'object') state.keepAliveStats = res.keep_alive_stats;
-          showToast(state.keepAliveEnabled ? '已开启保活' : '已关闭保活');
+          showToast(state.keepAliveEnabled ? 'Keep-alive enabled' : 'Keep-alive disabled');
           render();
         })
         .catch((err) => {
@@ -1288,7 +1288,7 @@ export function buildInjectedScript(origin) {
           if (Array.isArray(res?.accounts)) state.accounts = res.accounts;
           if (typeof res?.keep_alive_enabled === 'boolean') state.keepAliveEnabled = res.keep_alive_enabled;
           if (res?.keep_alive_stats && typeof res.keep_alive_stats === 'object') state.keepAliveStats = res.keep_alive_stats;
-          showToast('已续期保活');
+          showToast('Keep-alive pinged');
           render();
         })
         .catch((err) => {
@@ -1303,7 +1303,7 @@ export function buildInjectedScript(origin) {
         clearTimeout(authPollTimer);
         state.loginState = 'idle';
         state.authUrl = '';
-        showToast('已取消授权');
+        showToast('Authorization cancelled');
         render();
       });
     } else if (action === 'login') {
@@ -1315,7 +1315,7 @@ export function buildInjectedScript(origin) {
         login_hint: state.activeAccount?.email || '',
       })
         .then((res) => {
-          if (res.ok === false) throw new Error(res.error || '登录失败');
+          if (res.ok === false) throw new Error(res.error || 'Sign-in failed');
           if (res.auth_url) state.authUrl = res.auth_url;
           render();
           clearTimeout(authPollTimer);
@@ -1328,7 +1328,7 @@ export function buildInjectedScript(origin) {
         });
     } else if (action === 'copy-auth-url') {
       if (state.authUrl) {
-        navigator.clipboard?.writeText(state.authUrl).then(() => showToast('已复制链接'));
+        navigator.clipboard?.writeText(state.authUrl).then(() => showToast('Link copied'));
       }
     } else if (action === 'delete-rt') {
       const idx = Number(btn.getAttribute('data-idx'));
@@ -1340,8 +1340,8 @@ export function buildInjectedScript(origin) {
         ...(targetAccId ? { account_id: targetAccId } : {}),
       })
         .then((res) => {
-          if (res.ok === false) throw new Error(res.error || '释放失败');
-          showToast('已释放');
+          if (res.ok === false) throw new Error(res.error || 'Failed to release runtime');
+          showToast('Runtime released');
           syncAll({ refreshOverview: true });
         })
         .catch((err) => {
@@ -1359,11 +1359,11 @@ export function buildInjectedScript(origin) {
         ? \`\${rt.account_label}\${rt.account_email && rt.account_email !== rt.account_label ? \` (\${rt.account_email})\` : ''}\`
         : (rt.account_email || '');
       const summary = [
-        '我已分配好一个 Google Colab 实例：',
-        ownerInfo ? \`- 所属账号：\${ownerInfo}\` : null,
-        \`- 实例名：\${rt.name || '未知'}\`,
-        \`- 算力规格：\${accel} (\${spec.shape || 'STANDARD'} / \${spec.variant || 'DEFAULT'})\`,
-        conn.url ? \`- 代理地址：\${conn.url}\` : null,
+        'Allocated Google Colab runtime:',
+        ownerInfo ? \`- Account: \${ownerInfo}\` : null,
+        \`- Runtime: \${rt.name || 'Unknown'}\`,
+        \`- Spec: \${accel} (\${spec.shape || 'STANDARD'} / \${spec.variant || 'DEFAULT'})\`,
+        conn.url ? \`- Proxy URL: \${conn.url}\` : null,
       ].filter(Boolean).join('\\n');
       insertTextToComposer(summary);
     } else if (action === 'start-queue') {
@@ -1382,7 +1382,7 @@ export function buildInjectedScript(origin) {
         ...(state.activeAccount?.id ? { account_id: state.activeAccount.id } : {}),
       })
         .then((res) => {
-          if (res.ok === false) throw new Error(res.error || '启动排队失败');
+          if (res.ok === false) throw new Error(res.error || 'Failed to start queue');
           state.wasQueueRunning = true;
           pollQueueStatus();
         })
@@ -1453,7 +1453,7 @@ export function buildInjectedScript(origin) {
           state.wasQueueRunning = false;
           playBeep();
           const label = snap.queue.target.accelerator === 'NONE' ? 'CPU' : snap.queue.target.accelerator;
-          showToast(\`已抢到 \${label}!\`);
+          showToast(\`Allocated \${label}!\`);
         } else {
           state.wasQueueRunning = false;
         }

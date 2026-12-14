@@ -43,7 +43,7 @@ async function callSidecar(endpoint, body = {}) {
   const bridge = loadBridge();
   if (!bridge) {
     throw new Error(
-      'Colab 算力面板 Sidecar 尚未写入 bridge.json，请确认 agy-colab-panel 插件已启用且已重载。'
+      'Colab Compute Panel sidecar has not written bridge.json yet. Ensure agy-colab-panel is enabled and reloaded.'
     );
   }
   const url = `${String(bridge.url).replace(/\/$/, '')}${endpoint}`;
@@ -74,43 +74,43 @@ const TOOLS = [
   {
     name: 'colab_panel_overview',
     description:
-      '获取 Colab 算力面板完整概览：所有已连接账号摘要、订阅等级、精确剩余 CU 余额、当前活跃实例（含 RAM/GPU/空闲状态）、可用算力规格、后台保活状态及排队抢算力实时进度。',
+      'Get the full Colab Compute Panel overview: all connected accounts, subscription tier, CU balance, active runtimes (RAM/GPU/idle time), available specs, background keep-alive status, and GPU queue progress.',
     inputSchema: {
       type: 'object',
       properties: {
         manual: {
           type: 'boolean',
-          description: '是否强制刷新 OAuth Token 与最新状态，默认 true。',
+          description: 'Force refresh OAuth token and live status (default true).',
         },
         account: {
           type: 'string',
-          description: '可选：目标账号邮箱或自定义别名，留空则使用当前激活账号。',
+          description: 'Optional target account email or alias; defaults to the active account.',
         },
       },
     },
   },
   {
     name: 'colab_accounts_switch',
-    description: '列出所有已配置 Colab 账号的实时 CU 余额摘要，或切换当前激活账号。',
+    description: 'List all configured Colab accounts with live CU balances, or switch the active account.',
     inputSchema: {
       type: 'object',
       properties: {
         account: {
           type: 'string',
-          description: '可选：要切换到的账号邮箱或自定义别名；留空则仅列出所有账号状态。',
+          description: 'Optional account email or alias to switch to; omit to list all accounts.',
         },
       },
     },
   },
   {
     name: 'colab_panel_specs',
-    description: '列出当前或指定 Colab 账号可申请的所有 GPU / TPU / CPU 算力规格（variant, accelerator, shape）。',
+    description: 'List all available GPU / TPU / CPU runtime specs (variant, accelerator, shape) for the active or specified account.',
     inputSchema: {
       type: 'object',
       properties: {
         account: {
           type: 'string',
-          description: '可选：目标账号邮箱或别名，留空则使用当前激活账号。',
+          description: 'Optional target account email or alias; defaults to the active account.',
         },
       },
     },
@@ -118,30 +118,30 @@ const TOOLS = [
   {
     name: 'colab_sniper_start',
     description:
-      '启动 Colab 算力面板的后台排队抢算力任务（与右侧「概览」面板实时同步，抢到后自动停止）。支持简写如 A100、L4、T4、V100、H100、TPU、CPU。',
+      'Start a background GPU/TPU queue job in Colab Compute Panel (synced live with the Overview panel, stops automatically once allocated). Supports shorthand like A100, L4, T4, V100, H100, TPU, CPU.',
     inputSchema: {
       type: 'object',
       properties: {
         accelerator: {
           type: 'string',
-          description: '目标加速器，例如 A100 / L4 / T4 / H100 / G4 / V5E1 / V6E1 / NONE。',
+          description: 'Target accelerator, e.g. A100 / L4 / T4 / H100 / G4 / V5E1 / V6E1 / NONE.',
         },
         shape: {
           type: 'string',
-          description: '内存规格：SHAPE_STANDARD（标准）或 SHAPE_HIGHMEM（高内存），也兼容 STANDARD / HIGHMEM，默认 SHAPE_STANDARD。',
+          description: 'Memory shape: SHAPE_STANDARD (Standard) or SHAPE_HIGHMEM (High-RAM); also accepts STANDARD / HIGHMEM (default SHAPE_STANDARD).',
           enum: ['SHAPE_STANDARD', 'SHAPE_HIGHMEM', 'STANDARD', 'HIGHMEM'],
         },
         variant: {
           type: 'string',
-          description: '运行时变体，如 VARIANT_GPU / VARIANT_TPU / VARIANT_CPU，留空时自动根据 accelerator 推断。',
+          description: 'Runtime variant such as VARIANT_GPU / VARIANT_TPU / VARIANT_CPU; inferred from accelerator if omitted.',
         },
         interval: {
           type: 'number',
-          description: '重试间隔秒数（15~300），默认 30 秒。',
+          description: 'Retry interval in seconds (15-300, default 30).',
         },
         account: {
           type: 'string',
-          description: '可选：绑定执行抢算力的账号邮箱或别名，留空则使用当前激活账号。',
+          description: 'Optional account email or alias to queue with; defaults to the active account.',
         },
       },
       required: ['accelerator'],
@@ -149,7 +149,7 @@ const TOOLS = [
   },
   {
     name: 'colab_sniper_stop',
-    description: '立即停止当前正在运行的后台排队抢算力任务。',
+    description: 'Immediately stop the currently running background GPU queue job.',
     inputSchema: {
       type: 'object',
       properties: {},
@@ -157,7 +157,7 @@ const TOOLS = [
   },
   {
     name: 'colab_sniper_status',
-    description: '查询当前排队抢算力任务的实时状态、已尝试次数、最近错误、已抢到的实例信息以及最近日志。',
+    description: 'Get live status of the GPU queue job, attempt count, recent errors, allocated runtime, and recent logs.',
     inputSchema: {
       type: 'object',
       properties: {},
@@ -165,38 +165,38 @@ const TOOLS = [
   },
   {
     name: 'colab_runtime_keepalive',
-    description: '开启/关闭后台自动保活，或立即对全部或指定账号活跃 Colab 实例执行一次保活续期（含 Kernel WebSocket 轻量心跳）。',
+    description: 'Toggle 4-minute background keep-alive or trigger an immediate keep-alive heartbeat (including Kernel WebSocket ping) for all or one account.',
     inputSchema: {
       type: 'object',
       properties: {
         enabled: {
           type: 'boolean',
-          description: '可选：设置是否开启后台 4 分钟定时自动保活。',
+          description: 'Optional: enable or disable 4-minute background auto keep-alive.',
         },
         trigger: {
           type: 'boolean',
-          description: '是否立即触发一次保活请求，默认 true。',
+          description: 'Trigger an immediate keep-alive ping (default true).',
         },
         account: {
           type: 'string',
-          description: '可选：指定单个账号邮箱或别名，留空则遍历所有已登录账号。',
+          description: 'Optional account email or alias; omit to ping all signed-in accounts.',
         },
       },
     },
   },
   {
     name: 'colab_runtime_delete',
-    description: '释放/删除指定的 Colab 运行时实例。',
+    description: 'Release/delete a specified Colab runtime instance.',
     inputSchema: {
       type: 'object',
       properties: {
         name: {
           type: 'string',
-          description: '实例名称，如 runtimes/xxx 或 xxx。',
+          description: 'Runtime name, e.g. runtimes/xxx or xxx.',
         },
         account: {
           type: 'string',
-          description: '可选：实例所属账号邮箱或别名，留空则使用当前激活账号。',
+          description: 'Optional owning account email or alias; defaults to the active account.',
         },
       },
       required: ['name'],
